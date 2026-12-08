@@ -7,6 +7,8 @@ Interface web do SefiTeam. Design: [Figma](https://www.figma.com/design/I1xx6Ckh
 - React + TypeScript
 - [Vite](https://vite.dev/)
 - [React Router](https://reactrouter.com/)
+- [Tailwind CSS](https://tailwindcss.com/) v4 (plugin `@tailwindcss/vite`): os tokens do Figma (cores, fonte, raios) ficam no `@theme` do CSS. Decisão de 2026-12-08.
+- [TanStack Query](https://tanstack.com/query) v5: busca os dados da API (carregando, erro, cache) e atualiza as listas depois de cada ação (`invalidateQueries`). O `fetch`, o token e o tratamento de `401`/`403` ficam no nosso cliente em `src/api/`. Decisão de 2026-12-08.
 
 > O projeto ainda não foi inicializado (`package.json` e dependências serão criados na próxima etapa).
 
