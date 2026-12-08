@@ -9,6 +9,7 @@ import {
   NaoEncontrado,
 } from '../../shared/errors/app-error.js';
 import { hashDaSenhaDoAluno, loginDoAluno, senhaDoAluno } from '../auth/service.js';
+import { edicaoDoAdmin } from '../edicoes/service.js';
 import { lerGrupo, travarFisica } from '../grupos/service.js';
 import { statusDoAluno } from './regras.js';
 import type {
@@ -48,14 +49,6 @@ function paraLinha({
   };
 }
 
-/** A edição atual das telas do admin: a última criada, ativa ou não. */
-function ultimaEdicao(prisma: Pick<PrismaClient, 'edicao'>) {
-  return prisma.edicao.findFirst({
-    select: { id: true, semestre: true, dataLimite: true, ativa: true },
-    orderBy: [{ criadoEm: 'desc' }, { id: 'desc' }],
-  });
-}
-
 /**
  * Ids dos alunos inscritos em alguma Física da edição cujo nome ou matrícula contém `busca`, sem
  * diferenciar maiúsculas nem acentos. SQL à mão porque o Prisma não aplica `unaccent` no `where`
@@ -76,16 +69,17 @@ async function alunosDaBusca({ prisma }: Deps, edicaoId: number, busca: string) 
 
 /**
  * Lista de alunos do admin (tela `Admin/ListaAlunos`): uma linha por aluno em cada Física da
- * última edição criada (ativa ou não), com turma, grupo e status. Filtra por nome ou matrícula,
- * Física e status; sem paginação (o front também usa a lista para exportar a planilha de grupos).
- * Sem nenhuma edição, `edicao` vem `null`.
+ * edição, com turma, grupo e status. Sem `edicaoId`, a última edição criada (ativa ou não); uma
+ * edição antiga é só consulta (adicionar, editar e tirar valem só na atual). Filtra por nome ou
+ * matrícula, Física e status; sem paginação (o front também usa a lista para exportar a planilha
+ * de grupos). Sem nenhuma edição, `edicao` vem `null`.
  */
 export async function listarAlunosDaEdicao(
   deps: Deps,
-  { busca, fisicaId, status }: AlunosDaEdicaoQuery,
+  { edicaoId, busca, fisicaId, status }: AlunosDaEdicaoQuery,
 ): Promise<AlunosDaEdicao> {
   const { prisma } = deps;
-  const edicao = await ultimaEdicao(prisma);
+  const edicao = await edicaoDoAdmin(prisma, edicaoId);
   if (!edicao) {
     return { edicao: null, fisicas: [], alunos: [] };
   }
@@ -136,7 +130,7 @@ export async function listarAlunosDaEdicao(
  * edição dão 404: adicionar e editar só valem na edição que a tela mostra.
  */
 async function fisicaDaEdicaoAtual(tx: Transacao, fisicaId: number) {
-  const edicao = await ultimaEdicao(tx);
+  const edicao = await edicaoDoAdmin(tx);
   const fisica =
     edicao &&
     (await tx.fisica.findFirst({

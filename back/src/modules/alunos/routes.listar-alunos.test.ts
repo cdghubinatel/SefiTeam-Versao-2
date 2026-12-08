@@ -75,6 +75,20 @@ describe('GET /admin/alunos', () => {
     return { edicao, f01, f02, bia, g1, admin: await criarAdmin() };
   }
 
+  /** Edição 2025/2, finalizada e criada há um ano, com a F09: o Veterano sozinho no grupo 1. */
+  async function edicaoAntiga() {
+    const edicao = await criarEdicao(app.prisma, {
+      semestre: '2025/2',
+      ativa: false,
+      criadoEm: new Date(Date.now() - UM_ANO),
+    });
+    const f09 = await criarFisica(app.prisma, edicao.id, { codigo: 'F09' });
+    const veterano = await criarAluno(app.prisma, '900', 'Veterano');
+    await inscrever(app.prisma, { alunoId: veterano.id, fisicaId: f09.id, turmaId: f09.turmas.A! });
+    await criarGrupo(app.prisma, { fisicaId: f09.id, numero: 1, alunoIds: [veterano.id] });
+    return { edicao, f09 };
+  }
+
   it('uma linha por aluno em cada Física, em ordem de nome e de Física, com turma, grupo e status', async () => {
     const { edicao, f01, f02, bia, g1, admin } = await cenario();
 
@@ -192,22 +206,87 @@ describe('GET /admin/alunos', () => {
 
   it('busca não acha aluno de outra edição', async () => {
     const { admin } = await cenario();
-    const antiga = await criarEdicao(app.prisma, {
-      semestre: '2025/2',
-      ativa: false,
-      criadoEm: new Date(Date.now() - UM_ANO),
-    });
-    const fAntiga = await criarFisica(app.prisma, antiga.id);
-    const veterano = await criarAluno(app.prisma, '900', 'Veterano');
-    await inscrever(app.prisma, {
-      alunoId: veterano.id,
-      fisicaId: fAntiga.id,
-      turmaId: fAntiga.turmas.A!,
-    });
+    await edicaoAntiga();
 
     const corpo = (await listar('?busca=veterano', admin)).json<AlunosDaEdicao>();
 
     expect(corpo.alunos).toEqual([]);
+  });
+
+  it('com edicaoId, mostra a edição pedida (antiga e finalizada), com o status de cada aluno', async () => {
+    const { bia, admin } = await cenario();
+    const { edicao, f09 } = await edicaoAntiga();
+    await inscrever(app.prisma, { alunoId: bia.id, fisicaId: f09.id, turmaId: f09.turmas.B! });
+
+    const resposta = await listar(`?edicaoId=${edicao.id}`, admin);
+
+    expect(resposta.statusCode).toBe(200);
+    const corpo = resposta.json<AlunosDaEdicao>();
+    expect(corpo.edicao).toEqual({
+      id: edicao.id,
+      semestre: '2025/2',
+      dataLimite: edicao.dataLimite.toISOString(),
+      ativa: false,
+    });
+    expect(corpo.fisicas).toEqual([
+      { id: f09.id, codigo: 'F09', nome: 'Física F09', turmas: ['A', 'B'] },
+    ]);
+    expect(linhas(corpo)).toEqual(['Bia Lopes/F09/sem-grupo', 'Veterano/F09/nao-formado']);
+  });
+
+  it('com edicaoId, busca, Física e status valem dentro da edição pedida', async () => {
+    const { bia, admin } = await cenario();
+    const { edicao, f09 } = await edicaoAntiga();
+    await inscrever(app.prisma, { alunoId: bia.id, fisicaId: f09.id, turmaId: f09.turmas.B! });
+
+    const porBusca = (
+      await listar(`?edicaoId=${edicao.id}&busca=bia`, admin)
+    ).json<AlunosDaEdicao>();
+    const porFisicaEStatus = (
+      await listar(`?edicaoId=${edicao.id}&fisicaId=${f09.id}&status=nao-formado`, admin)
+    ).json<AlunosDaEdicao>();
+
+    expect(linhas(porBusca)).toEqual(['Bia Lopes/F09/sem-grupo']);
+    expect(linhas(porFisicaEStatus)).toEqual(['Veterano/F09/nao-formado']);
+  });
+
+  it('edicaoId da última edição criada responde o mesmo que sem edicaoId', async () => {
+    const { edicao, admin } = await cenario();
+    await edicaoAntiga();
+
+    const semEdicaoId = (await listar('', admin)).json<AlunosDaEdicao>();
+    const comEdicaoId = (await listar(`?edicaoId=${edicao.id}`, admin)).json<AlunosDaEdicao>();
+
+    expect(comEdicaoId).toEqual(semEdicaoId);
+    expect(comEdicaoId.edicao?.id).toBe(edicao.id);
+  });
+
+  it('com edicaoId, responde 404 para Física de outra edição', async () => {
+    const { f02, admin } = await cenario();
+    const { edicao } = await edicaoAntiga();
+
+    const resposta = await listar(`?edicaoId=${edicao.id}&fisicaId=${f02.id}`, admin);
+
+    expect(resposta.statusCode).toBe(404);
+    expect(erroDa(resposta)).toEqual({
+      codigo: 'NAO_ENCONTRADO',
+      mensagem: 'Física não encontrada.',
+    });
+  });
+
+  it.each([
+    ['com outras edições cadastradas', true],
+    ['sem nenhuma edição', false],
+  ])('responde 404 para edicaoId inexistente (%s)', async (_caso, comEdicoes) => {
+    const admin = comEdicoes ? (await cenario()).admin : await criarAdmin();
+
+    const resposta = await listar('?edicaoId=999999', admin);
+
+    expect(resposta.statusCode).toBe(404);
+    expect(erroDa(resposta)).toEqual({
+      codigo: 'NAO_ENCONTRADO',
+      mensagem: 'Edição não encontrada.',
+    });
   });
 
   it('sem nenhuma edição, responde edicao null e listas vazias', async () => {
@@ -219,14 +298,9 @@ describe('GET /admin/alunos', () => {
 
   it('responde 404 para Física de outra edição', async () => {
     const { admin } = await cenario();
-    const antiga = await criarEdicao(app.prisma, {
-      semestre: '2025/2',
-      ativa: false,
-      criadoEm: new Date(Date.now() - UM_ANO),
-    });
-    const fAntiga = await criarFisica(app.prisma, antiga.id);
+    const { f09 } = await edicaoAntiga();
 
-    const resposta = await listar(`?fisicaId=${fAntiga.id}`, admin);
+    const resposta = await listar(`?fisicaId=${f09.id}`, admin);
 
     expect(resposta.statusCode).toBe(404);
     expect(erroDa(resposta)).toEqual({
@@ -239,6 +313,9 @@ describe('GET /admin/alunos', () => {
     ['?status=qualquer', 'status'],
     ['?fisicaId=abc', 'fisicaId'],
     ['?fisicaId=0', 'fisicaId'],
+    ['?edicaoId=abc', 'edicaoId'],
+    ['?edicaoId=0', 'edicaoId'],
+    ['?edicaoId=1.5', 'edicaoId'],
     [`?busca=${'a'.repeat(101)}`, 'busca'],
   ])('responde 400 VALIDACAO para %s', async (query, campo) => {
     const resposta = await listar(query, await criarAdmin());

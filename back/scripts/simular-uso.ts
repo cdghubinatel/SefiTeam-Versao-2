@@ -600,6 +600,17 @@ async function edicaoAntiga(admin: Sessao) {
     card.gruposFormados === 7 && card.quantidadeGrupos === 7,
     card,
   );
+  const alunos = await chamar<AlunosDaEdicao>(
+    'GET',
+    `/admin/alunos?edicaoId=${antiga.id}&busca=samuel`,
+    { token: admin.token },
+  );
+  passo(
+    'lista de alunos da 2025/2 (só consulta): Samuel formado na Fis1',
+    alunos.corpo.edicao?.id === antiga.id &&
+      alunos.corpo.alunos.some((a) => a.fisica.codigo === 'Fis1' && a.status === 'formado'),
+    alunos.corpo.alunos,
+  );
   r = await chamar('POST', `/admin/fisicas/${fis1.id}/alunos`, {
     token: admin.token,
     corpo: { curso: 'GES', matricula: '5003', nome: 'Teste', turma: 'A' },
