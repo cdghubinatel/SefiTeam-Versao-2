@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { PrismaClient } from '../../generated/prisma/client.js';
-import { DadosInvalidos } from '../../shared/errors/app-error.js';
+import { DadosInvalidos, NaoEncontrado } from '../../shared/errors/app-error.js';
 import type { CriarEdicaoBody } from './schemas.js';
-import { criarEdicao } from './service.js';
+import { criarEdicao, edicaoDoAdmin } from './service.js';
 
 /** Prisma que só registra se a transação foi aberta (as regras abaixo vêm antes dela). */
 function prismaFalso() {
@@ -75,5 +75,45 @@ describe('criarEdicao', () => {
       { campo: 'Fis2', mensagem: 'A Física não tem alunos.' },
     ]);
     expect($transaction).not.toHaveBeenCalled();
+  });
+});
+
+describe('edicaoDoAdmin', () => {
+  const EDICAO = { id: 7, semestre: '2025/2', dataLimite: new Date(), ativa: false };
+
+  function prismaComEdicao(edicao: typeof EDICAO | null) {
+    const findFirst = vi.fn().mockResolvedValue(edicao);
+    return { prisma: { edicao: { findFirst } } as unknown as PrismaClient, findFirst };
+  }
+
+  it('sem edicaoId, busca a última criada (sem filtro, da mais recente para a mais antiga)', async () => {
+    const { prisma, findFirst } = prismaComEdicao(EDICAO);
+
+    await expect(edicaoDoAdmin(prisma)).resolves.toBe(EDICAO);
+    expect(findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: {}, orderBy: [{ criadoEm: 'desc' }, { id: 'desc' }] }),
+    );
+  });
+
+  it('com edicaoId, busca a edição pedida', async () => {
+    const { prisma, findFirst } = prismaComEdicao(EDICAO);
+
+    await expect(edicaoDoAdmin(prisma, 7)).resolves.toBe(EDICAO);
+    expect(findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 7 } }));
+  });
+
+  it('sem edicaoId e sem nenhuma edição: null', async () => {
+    const { prisma } = prismaComEdicao(null);
+
+    await expect(edicaoDoAdmin(prisma)).resolves.toBeNull();
+  });
+
+  it('edicaoId inexistente: 404 NAO_ENCONTRADO', async () => {
+    const { prisma } = prismaComEdicao(null);
+
+    const erro = await edicaoDoAdmin(prisma, 999).catch((motivo: unknown) => motivo);
+
+    expect(erro).toBeInstanceOf(NaoEncontrado);
+    expect(erro).toMatchObject({ codigo: 'NAO_ENCONTRADO', message: 'Edição não encontrada.' });
   });
 });

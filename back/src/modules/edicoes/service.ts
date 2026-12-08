@@ -231,6 +231,23 @@ export async function listarEdicoes({ prisma }: Deps): Promise<ListaDeEdicoes> {
 }
 
 /**
+ * Edição das telas do admin (dashboard, lista de grupos e lista de alunos): a pedida ou, sem
+ * `edicaoId`, a **última criada**, mesmo finalizada (o professor consulta e ajusta os grupos
+ * depois do prazo). `null` quando não existe nenhuma edição; `edicaoId` inexistente dá 404.
+ */
+export async function edicaoDoAdmin(prisma: Pick<PrismaClient, 'edicao'>, edicaoId?: number) {
+  const edicao = await prisma.edicao.findFirst({
+    where: edicaoId === undefined ? {} : { id: edicaoId },
+    select: { id: true, semestre: true, dataLimite: true, ativa: true },
+    orderBy: [{ criadoEm: 'desc' }, { id: 'desc' }],
+  });
+  if (!edicao && edicaoId !== undefined) {
+    throw new NaoEncontrado('Edição não encontrada.');
+  }
+  return edicao;
+}
+
+/**
  * Dashboard do admin: um card por Física da edição, com grupos formados (atingiram o mínimo) e
  * não formados, alunos e alunos sem grupo. Sem `edicaoId`, a última edição criada (mesmo
  * finalizada), como na lista de grupos. Sem nenhuma edição, `edicao` vem `null`.
@@ -239,15 +256,8 @@ export async function resumoDaEdicao(
   { prisma }: Deps,
   { edicaoId }: DashboardQuery,
 ): Promise<Dashboard> {
-  const edicao = await prisma.edicao.findFirst({
-    where: edicaoId === undefined ? {} : { id: edicaoId },
-    select: { id: true, semestre: true, dataLimite: true, ativa: true },
-    orderBy: [{ criadoEm: 'desc' }, { id: 'desc' }],
-  });
+  const edicao = await edicaoDoAdmin(prisma, edicaoId);
   if (!edicao) {
-    if (edicaoId !== undefined) {
-      throw new NaoEncontrado('Edição não encontrada.');
-    }
     return { edicao: null, fisicas: [] };
   }
 
