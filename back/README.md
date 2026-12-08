@@ -101,7 +101,7 @@ Copie `.env.example` para `.env`. As variáveis são validadas ao iniciar (`src/
 
 ### Simulação de uso (`npm run simular`)
 
-Um teste manual automatizado: o script `scripts/simular-uso.ts` faz, pela API, o que alunos e admin fariam nas telas, em sequência, e confere cada resposta (86 passos, cerca de 10 s). Cobre login e sessão, dashboard do aluno, entrar e criar grupo, adicionar colegas, multiturma, logout, painel do admin (edições, dashboard, listas de grupos e de alunos), grupos montados pelo admin, adicionar, editar e tirar alunos, ajustes numa edição finalizada, dúvidas frequentes, prazo encerrado e criação de uma edição pela planilha.
+Um teste manual automatizado: o script `scripts/simular-uso.ts` faz, pela API, o que alunos e admin fariam nas telas, em sequência, e confere cada resposta (87 passos, cerca de 10 s). Cobre login e sessão, dashboard do aluno, entrar e criar grupo, adicionar colegas, multiturma, logout, painel do admin (edições, dashboard, listas de grupos e de alunos), grupos montados pelo admin, adicionar, editar e tirar alunos, ajustes numa edição finalizada, dúvidas frequentes, prazo encerrado e criação de uma edição pela planilha.
 
 ```bash
 docker compose up -d     # na raiz

@@ -10,7 +10,7 @@ Código em `back/src/modules/alunos/`. Tabelas `usuario`, `inscricao`, `turma`, 
 
 Decisões de 2026-11-03:
 
-- A lista mostra **só a edição atual**, que é a última criada, ativa ou não. A tela não tem seletor de edição.
+- A lista mostra a **edição atual**, que é a última criada, ativa ou não. Com `?edicaoId=`, mostra uma edição antiga (para o seletor de edição, ainda não desenhado), **só para consulta e exportação**: adicionar, editar e tirar continuam valendo só na edição atual (decisão de 2026-12-08, igual à lista de grupos e ao dashboard).
 - **Uma linha por aluno em cada Física**: quem está em duas Físicas aparece duas vezes. O lápis e a lixeira agem sobre aquela linha (o aluno naquela Física).
 - **Status**, por Física:
   - **Formado**: está num grupo que atingiu o mínimo de integrantes;
@@ -35,6 +35,7 @@ Decisões de 2026-11-03:
 
 Filtros opcionais, que podem ser combinados:
 
+- `edicaoId`: a edição da lista. Sem ele, a última criada (mesmo finalizada); inexistente, `404 NAO_ENCONTRADO` ("Edição não encontrada."). Os outros filtros valem dentro dela.
 - `busca`: parte do nome ou da matrícula, sem diferenciar maiúsculas nem acentos ("joao" encontra "João"). `%` e `_` contam como texto. Vazia ou só com espaços, traz todos.
 - `fisicaId`: uma Física de outra edição dá `404 NAO_ENCONTRADO`.
 - `status`: `formado`, `nao-formado` ou `sem-grupo`.

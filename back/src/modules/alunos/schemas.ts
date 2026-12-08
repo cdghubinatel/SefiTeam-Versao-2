@@ -5,6 +5,8 @@ import { grupoSchema } from '../grupos/schemas.js';
 const id = z.coerce.number().int().positive();
 
 export const alunosDaEdicaoQuerySchema = z.object({
+  /** Sem ele, a última edição criada (mesmo finalizada). Edição antiga: só consulta. */
+  edicaoId: id.optional(),
   /** Parte do nome ou da matrícula, sem diferenciar maiúsculas nem acentos. Vazio = todos. */
   busca: z.string().trim().max(100).optional(),
   fisicaId: id.optional(),
@@ -27,7 +29,7 @@ export const alunoDaEdicaoSchema = z.object({
 });
 
 export const alunosDaEdicaoSchema = z.object({
-  /** Última edição criada (ativa ou não); `null` quando não existe nenhuma edição. */
+  /** Edição pedida (ou a última criada); `null` quando não existe nenhuma edição. */
   edicao: z
     .object({
       id: z.number().int(),

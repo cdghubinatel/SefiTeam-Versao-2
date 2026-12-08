@@ -10,6 +10,7 @@ import {
   PrazoEncerrado,
   TurmaDiferente,
 } from '../../shared/errors/app-error.js';
+import { edicaoDoAdmin } from '../edicoes/service.js';
 import { estaFormado, menorNumeroLivre, prazoEncerrado, turmaCompativel } from './regras.js';
 import type {
   AdicionarIntegrantesBody,
@@ -566,15 +567,8 @@ export async function listarGruposDaEdicao(
   { prisma }: DepsDoAdmin,
   { edicaoId, fisicaId, status }: GruposDaEdicaoQuery,
 ): Promise<GruposDaEdicao> {
-  const edicao = await prisma.edicao.findFirst({
-    where: edicaoId === undefined ? {} : { id: edicaoId },
-    select: { id: true, semestre: true, dataLimite: true, ativa: true },
-    orderBy: [{ criadoEm: 'desc' }, { id: 'desc' }],
-  });
+  const edicao = await edicaoDoAdmin(prisma, edicaoId);
   if (!edicao) {
-    if (edicaoId !== undefined) {
-      throw new NaoEncontrado('Edição não encontrada.');
-    }
     return { edicao: null, fisicas: [], grupos: [] };
   }
 

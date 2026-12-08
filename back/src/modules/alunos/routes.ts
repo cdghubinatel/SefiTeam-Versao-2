@@ -33,7 +33,7 @@ export const alunosRoutes: FastifyPluginAsyncZod = async (app) => {
         tags: ['alunos'],
         summary: 'Lista de alunos do admin',
         description:
-          'Tela `Admin/ListaAlunos`: uma linha por aluno em cada Física da última edição criada (ativa ou não), em ordem de nome e de Física, com turma, grupo e status (`formado`, `nao-formado` ou `sem-grupo`). Filtros opcionais: `busca` (parte do nome ou da matrícula, sem diferenciar maiúsculas nem acentos), `fisicaId` e `status`. `fisicas` traz todas as Físicas da edição, para o dropdown. Sem paginação. Sem nenhuma edição: `edicao: null` e listas vazias. `404` se a Física não é da edição.',
+          'Tela `Admin/ListaAlunos`: uma linha por aluno em cada Física da edição, em ordem de nome e de Física, com turma, grupo e status (`formado`, `nao-formado` ou `sem-grupo`). Sem `edicaoId`, a última edição criada (ativa ou não); uma edição antiga é só consulta (adicionar, editar e tirar valem só na atual). Filtros opcionais: `busca` (parte do nome ou da matrícula, sem diferenciar maiúsculas nem acentos), `fisicaId` e `status`. `fisicas` traz todas as Físicas da edição, para o dropdown. Sem paginação. Sem nenhuma edição: `edicao: null` e listas vazias. `404` se a edição não existe ou se a Física não é da edição.',
         querystring: alunosDaEdicaoQuerySchema,
         response: {
           200: alunosDaEdicaoSchema,
