@@ -36,6 +36,15 @@ front/
     └── test/          # Setup dos testes e a API falsa (MSW)
 ```
 
+## Design (tokens)
+
+Os tokens do Figma ficam no `@theme` de `src/styles/index.css`:
+
+- **Cores**: só as variáveis do Figma (`primary-50/500/600/700`, `neutral-0/50/200/400/600/800` e os pares `success`/`warning`/`danger`/`info` com `-text` e `-bg`). A paleta padrão do Tailwind está desligada (`--color-*: initial`): uma classe como `bg-red-500` não gera nada. Cor nova entra primeiro no Figma, depois no `@theme`. Ex.: `bg-primary-500 text-neutral-0`, `bg-warning-bg text-warning-text`.
+- **Fonte**: Nunito Sans, a do site do Inatel, pelo pacote `@fontsource-variable/nunito-sans` (licença OFL). Ela é servida pelo próprio app, sem chamar o Google Fonts, e por isso nenhum dado do aluno vai para terceiros (LGPD). Decisão de 2026-12-14.
+- **Arredondamento**: os tamanhos padrão do Tailwind, sem copiar o Figma ao pixel (decisão de 2026-12-14): `rounded-lg` em botões e campos, `rounded-2xl` em cards e modais, `rounded-full` em pills e avatares.
+- **Logos**: `src/assets/sefitel.png` (header) e `src/assets/inatel.png` (rodapé), as versões coloridas.
+
 ## Telas e rotas
 
 Todas as telas têm versão desktop e mobile no Figma.

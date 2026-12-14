@@ -48,7 +48,7 @@ O front-end só começa quando o back-end estiver finalizado. Ordem combinada:
 Telas do [Figma](https://www.figma.com/design/I1xx6CkhTr5MQHD0WsgLb7/Sefiteam), conforme o [front/README.md](../front/README.md). Plano de 2026-12-14, em 15 entregas, cada uma com testes e as verificações do CI. Os itens de [pendencias-design.md](pendencias-design.md) marcados "fica para o front" (estados de erro, carregando e vazio, seletor de edição...) entram na entrega da tela correspondente.
 
 1. [x] **Esqueleto**: Vite + React + TypeScript, ESLint e Prettier no padrão do back, Vitest + Testing Library + MSW e o CI (`front-ci.yml`).
-2. [ ] **Tailwind + tokens do Figma** (cores, fonte, raios no `@theme`).
+2. [x] **Tailwind + tokens do Figma**: só as cores do Figma no `@theme` (paleta padrão desligada), fonte Nunito Sans (a do site do Inatel) servida pelo app e os logos.
 3. [ ] **Cliente da API** (`src/api/`): token, `401` desloga, `403` vai para "sem acesso", erros no formato `{ erro: { codigo, mensagem } }`.
 4. [ ] **Rotas + Login**: proteção por papel.
 5. [ ] **Layout**: header, menu mobile, telas 403 e 404.
