@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@fontsource-variable/nunito-sans": "^5.3.1",
+    "@headlessui/react": "^2.2.10",
     "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-query": "^5.108.7",
     "react": "^19.3.1",
