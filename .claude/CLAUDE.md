@@ -78,6 +78,7 @@ Armadilhas conhecidas:
 - Depois de mudar o `schema.prisma`, rodar `npm run db:generate` e reiniciar o `npm run dev`.
 - `ADMIN_SENHA` precisa ter 16+ caracteres, senão o `db:seed` falha (o valor do `.env.example` é recusado de propósito).
 - O ESLint usa regras com tipos (`recommendedTypeChecked`), inclusive nos testes: promise solta precisa de `await`, `.catch` ou `void` explícito, e `any` não passa. Nos testes, tipar o corpo com `resposta.json<T>()` (com `z.infer` do schema da rota) e ler erros com `erroDa(resposta)` (`src/test/http.ts`).
+- **CORS**: o `@fastify/cors` libera só GET, HEAD e POST por padrão. Os métodos ficam listados em `src/app.ts` (com teste em `app.test.ts`); uma rota com método novo (ex.: PATCH) precisa entrar na lista, senão o navegador bloqueia a chamada do front (o Swagger e o `app.inject` não passam pelo CORS e não percebem).
 - A API escuta em `HOST` (padrão `127.0.0.1`) e o Postgres do compose só em `127.0.0.1`: não expor dev na rede local/VPN.
 
 ## Front-end (`front/`)
@@ -97,4 +98,6 @@ Convenções:
 - **API**: sempre por `requisicao<T>()` (`src/api/cliente.ts`), nunca `fetch` direto; erros chegam como `ErroDaApi` e o front decide pelo `codigo`. Leituras e ações pelo TanStack Query (`criarQueryClient` em `src/api/query-client.ts`). Endereço em `VITE_API_URL` (dev: `http://127.0.0.1:3333`).
 - **Tipos da API vêm do back**: em `src/api/tipos.ts`, `import type` dos schemas Zod (`@back/modules/<dominio>/schemas.js`) com `z.infer`. Nunca escrever à mão o formato de uma resposta, e nunca importar valor de `@back/*` (o ESLint recusa). Mudou um schema do back → rodar o `typecheck` do front também.
 - Testes da API com `rotaDaApi(...)` e `respostaDeErro(...)` de `src/test/api.ts`.
+- **Sessão e rotas**: `useSessao()` (`src/sessao/`) dá o estado (`carregando`, `erro`, `anonimo`, `logado` + `usuario`), `entrar` e `sair`; o usuário fica no cache do TanStack Query (chave `['sessao']`), e sair ou a sessão cair limpa o resto do cache. Rotas em `src/routes/rotas.tsx`, protegidas por `<ExigePapel papel="...">` (sem login → `/login` lembrando a página; outro papel → "sem acesso", sem deslogar). Depois do login, quem redireciona é só a guarda `SoAnonimo` (dois redirecionamentos disputariam o destino).
+- Testes de tela: `renderizarApp('/rota')` e `logarComo(usuario)` de `src/test/app.tsx` (app inteiro com `createMemoryRouter`).
 - Antes de cada tela, conferir em `docs/pendencias-design.md` os itens marcados "fica para o front": um `[x]` ali **não** quer dizer que o front já tem.

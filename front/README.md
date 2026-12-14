@@ -33,6 +33,15 @@ A API precisa estar no ar (ver `back/README.md`). O endereço vem de `VITE_API_U
 - **TanStack Query** (`query-client.ts`): leituras repetem uma vez só em falha de rede ou 5xx (um 4xx daria o mesmo erro); ações nunca repetem sozinhas.
 - **Tipos da API vêm do back** (`tipos.ts`): `import type` dos schemas Zod de `back/src/modules/*/schemas.ts`, pelo atalho `@back/*` do `tsconfig.app.json`. Se o back mudar uma resposta, o typecheck do front quebra no ponto exato, e o CI do front também roda quando esses schemas mudam. Só tipos: o ESLint recusa import de valor de `@back/*`, e nada do back entra no build. O `zod` dos arquivos do back resolve para o `node_modules` do front (devDependency, só para os tipos), então o CI do front não instala o back. Decisão de 2026-12-14: os geradores a partir do Swagger foram descartados (`openapi-typescript` não suporta o TypeScript 6; `@hey-api/openapi-ts` trazia dependências vulneráveis).
 
+## Sessão e rotas
+
+- **`useSessao()`** (`src/sessao/`): `estado` (`carregando` enquanto busca o usuário do token, `erro` se a API não respondeu, `anonimo` ou `logado` com o `usuario`), `entrar(dados)` e `sair()`. O usuário fica no cache do TanStack Query; sair, ou a API encerrar a sessão, limpa também o resto do cache (os dados de um usuário não aparecem para o próximo no mesmo navegador).
+- **Rotas** em `src/routes/rotas.tsx`:
+  - `<ExigePapel papel="ALUNO">` / `"ADMIN"`: sem login, vai para `/login` lembrando a página pedida (volta para ela depois de entrar); com outro papel, mostra "sem acesso" **sem deslogar**.
+  - `/login` só para quem não entrou; `/` leva ao início do papel.
+  - Depois do login, quem redireciona é só a guarda `SoAnonimo`: dois redirecionamentos disputariam o destino.
+- Componentes em `src/components/` (Botão, campo de texto, Faixa, rodapé do Inatel), reaproveitados pelas telas em `src/pages/`.
+
 ## Estrutura
 
 ```
@@ -40,6 +49,7 @@ front/
 └── src/
     ├── main.tsx
     ├── routes/        # Definição das rotas e proteção por papel
+    ├── sessao/        # Usuário logado (useSessao)
     ├── pages/         # Uma pasta por tela
     ├── components/    # Componentes reutilizáveis (Botão, Step, Card, Pill...)
     ├── api/           # Chamadas à API do back-end
