@@ -6,7 +6,7 @@ import { lerToken } from '../api/token.js';
 import { respostaDeErro, rotaDaApi } from '../test/api.js';
 import { admin, logarComo, renderizarApp } from '../test/app.js';
 import { server } from '../test/server.js';
-import { useSessao } from './sessao.js';
+import { SessaoContext, useSessao, useUsuarioLogado, type Sessao } from './sessao.js';
 
 describe('SessaoProvider', () => {
   it('useSessao fora do provider avisa o erro de uso', () => {
@@ -19,6 +19,31 @@ describe('SessaoProvider', () => {
     console.error = () => undefined;
     try {
       expect(() => render(<Componente />)).toThrow('useSessao precisa estar dentro de');
+    } finally {
+      console.error = erroOriginal;
+    }
+  });
+
+  it('useUsuarioLogado sem ninguém logado avisa o erro de uso', () => {
+    function Componente() {
+      useUsuarioLogado();
+      return null;
+    }
+    const sessaoAnonima: Sessao = {
+      estado: 'anonimo',
+      entrar: () => Promise.reject(new Error('não usado')),
+      sair: () => Promise.resolve(),
+    };
+    const erroOriginal = console.error;
+    console.error = () => undefined;
+    try {
+      expect(() =>
+        render(
+          <SessaoContext.Provider value={sessaoAnonima}>
+            <Componente />
+          </SessaoContext.Provider>,
+        ),
+      ).toThrow('useUsuarioLogado só funciona em rotas protegidas');
     } finally {
       console.error = erroOriginal;
     }

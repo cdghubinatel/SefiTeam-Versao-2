@@ -27,3 +27,12 @@ export function useSessao() {
   }
   return sessao;
 }
+
+/** Usuário logado, para telas que só existem atrás do `<ExigePapel>`. */
+export function useUsuarioLogado() {
+  const sessao = useSessao();
+  if (sessao.estado !== 'logado') {
+    throw new Error('useUsuarioLogado só funciona em rotas protegidas por <ExigePapel>.');
+  }
+  return sessao.usuario;
+}
