@@ -143,7 +143,7 @@ Adicionar e editar rodam numa transação que começa com `travarFisica`, como a
 
 ## Exportar as planilhas (front)
 
-Os botões "Exportar Planilha de Grupos" (telas ListaAlunos e ListaGrupos) geram o `.xlsx` **no navegador**, a partir do `GET /admin/alunos` sem filtros (decisão de 2026-11-12: sem rota própria no back). Cada linha da lista já traz curso, matrícula, nome, Física, turma, grupo (número) e status. São dois formatos, os dois com **uma aba por Física** (nome da aba = código da Física, como na planilha de entrada):
+Os botões "Exportar Alunos" (ListaAlunos, formato 1) e "Exportar Grupos" (ListaGrupos, formato 2) geram o `.xlsx` **no navegador**, a partir do `GET /admin/alunos` sem filtros (decisão de 2026-11-12: sem rota própria no back). Cada linha da lista já traz curso, matrícula, nome, Física, turma, grupo (número) e status. São dois formatos, os dois com **uma aba por Física** (nome da aba = código da Física, como na planilha de entrada):
 
 1. **Alunos**: uma linha por aluno, com as colunas Curso, Matricula, Aluno, Turma, Grupo (número; vazio se sem grupo) e Status (Formado, Não formado, Sem grupo).
 2. **Grupos**: os grupos em ordem de número, cada um com os seus integrantes (agrupando as linhas pelo `grupo.numero`), e no fim os **alunos sem grupo** (`grupo: null`).

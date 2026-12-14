@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from './app.js';
+import { env } from './config/env.js';
 import { loginBodySchema } from './modules/auth/schemas.js';
 import { erroDa } from './test/http.js';
 import { mensagemDoZod } from './test/zod.js';
@@ -39,6 +40,31 @@ describe('app', () => {
       { campo: 'login', mensagem: mensagemDoZod(loginBodySchema, payload, 'ptBR') },
     ]);
   });
+
+  // O navegador pergunta antes (preflight OPTIONS) se pode usar o método a partir do front.
+  // O @fastify/cors libera só GET, HEAD e POST por padrão: sem a lista, o front não
+  // conseguiria editar (PUT) nem remover (DELETE).
+  it.each(['GET', 'POST', 'PUT', 'DELETE'])(
+    'CORS: o front pode usar %s (preflight do navegador)',
+    async (metodo) => {
+      const resposta = await app.inject({
+        method: 'OPTIONS',
+        url: '/duvidas/1',
+        headers: {
+          origin: env.CORS_ORIGIN,
+          'access-control-request-method': metodo,
+          'access-control-request-headers': 'authorization,content-type',
+        },
+      });
+
+      expect(resposta.statusCode).toBe(204);
+      expect(resposta.headers['access-control-allow-origin']).toBe(env.CORS_ORIGIN);
+      const permitidos = String(resposta.headers['access-control-allow-methods'])
+        .split(',')
+        .map((m) => m.trim());
+      expect(permitidos).toContain(metodo);
+    },
+  );
 
   it('responde 500 ERRO_INTERNO genérico, sem vazar detalhes do erro', async () => {
     const resposta = await app.inject({ method: 'GET', url: '/teste/erro' });

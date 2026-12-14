@@ -9,42 +9,95 @@ Interface web do SefiTeam. Design: [Figma](https://www.figma.com/design/I1xx6Ckh
 - [React Router](https://reactrouter.com/)
 - [Tailwind CSS](https://tailwindcss.com/) v4 (plugin `@tailwindcss/vite`): os tokens do Figma (cores, fonte, raios) ficam no `@theme` do CSS. Decisão de 2026-12-08.
 - [TanStack Query](https://tanstack.com/query) v5: busca os dados da API (carregando, erro, cache) e atualiza as listas depois de cada ação (`invalidateQueries`). O `fetch`, o token e o tratamento de `401`/`403` ficam no nosso cliente em `src/api/`. Decisão de 2026-12-08.
+- Testes: [Vitest](https://vitest.dev/) (o mesmo do back) + [Testing Library](https://testing-library.com/docs/react-testing-library/intro/) (testa as telas como o usuário usa) + [MSW](https://mswjs.io/) (simula a API nos testes, sem o back no ar). Decisão de 2026-12-14.
+- Lint e tipos iguais aos do back: ESLint + `typescript-eslint` (`recommendedTypeChecked`) + plugins `react-hooks` e `react-refresh`, Prettier, TypeScript `~6.0` (o `typescript-eslint` ainda não aceita o 7). O template atual do Vite traz oxlint + TypeScript 7; trocamos para manter um padrão só no repositório. Decisão de 2026-12-14.
+- Planilha da edição lida no navegador com `read-excel-file` (decisão de 2026-10-29, ver [roadmap](../docs/roadmap.md)).
 
-> O projeto ainda não foi inicializado (`package.json` e dependências serão criados na próxima etapa).
+## Como rodar
 
-## Estrutura planejada
+Node 24 (o mesmo do back, em `.nvmrc`). Dentro de `front/`:
+
+```bash
+npm install
+npm run dev              # http://localhost:5173
+```
+
+A API precisa estar no ar (ver `back/README.md`). O endereço vem de `VITE_API_URL` (ver `.env.example`); em desenvolvimento, sem ela, o front usa `http://127.0.0.1:3333`. No build de produção ela é obrigatória. A API já libera a origem `http://localhost:5173` no CORS (`CORS_ORIGIN`).
+
+## API (`src/api/`)
+
+- **`requisicao<T>(caminho, { metodo, corpo, query, sinal })`** (`cliente.ts`): envia o token, manda e recebe JSON e converte qualquer falha em **`ErroDaApi`** (`status`, `codigo`, `mensagem`, `detalhes`). O front decide pelo `codigo`, como na tabela de [docs/autenticacao.md](../docs/autenticacao.md#respostas-de-erro). Dois códigos são só do front: `SEM_CONEXAO` (status 0, a API não respondeu) e `RESPOSTA_INVALIDA` (resposta fora do formato da API).
+- **Sessão**: `401 TOKEN_AUSENTE`/`TOKEN_INVALIDO` apaga o token e avisa quem se inscreveu em `aoEncerrarSessao` (o app leva para `/login`). `401 CREDENCIAIS_INVALIDAS` (login errado) e `403 SEM_PERMISSAO` **não** deslogam.
+- **Token** no `localStorage` (`token.ts`). Por isso o front nunca renderiza HTML vindo do usuário (`dangerouslySetInnerHTML`).
+- **Auth** (`auth.ts`): `login` (guarda o token), `usuarioLogado` (`GET /auth/me`) e `logout` (apaga o token mesmo se a API falhar).
+- **TanStack Query** (`query-client.ts`): leituras repetem uma vez só em falha de rede ou 5xx (um 4xx daria o mesmo erro); ações nunca repetem sozinhas.
+- **Tipos da API vêm do back** (`tipos.ts`): `import type` dos schemas Zod de `back/src/modules/*/schemas.ts`, pelo atalho `@back/*` do `tsconfig.app.json`. Se o back mudar uma resposta, o typecheck do front quebra no ponto exato, e o CI do front também roda quando esses schemas mudam. Só tipos: o ESLint recusa import de valor de `@back/*`, e nada do back entra no build. O `zod` dos arquivos do back resolve para o `node_modules` do front (devDependency, só para os tipos), então o CI do front não instala o back. Decisão de 2026-12-14: os geradores a partir do Swagger foram descartados (`openapi-typescript` não suporta o TypeScript 6; `@hey-api/openapi-ts` trazia dependências vulneráveis).
+
+## Sessão e rotas
+
+- **`useSessao()`** (`src/sessao/`): `estado` (`carregando` enquanto busca o usuário do token, `erro` se a API não respondeu, `anonimo` ou `logado` com o `usuario`), `entrar(dados)` e `sair()`. O usuário fica no cache do TanStack Query; sair, ou a API encerrar a sessão, limpa também o resto do cache (os dados de um usuário não aparecem para o próximo no mesmo navegador).
+- **Rotas** em `src/routes/rotas.tsx`:
+  - `<ExigePapel papel="ALUNO">` / `"ADMIN"`: sem login, vai para `/login` lembrando a página pedida (volta para ela depois de entrar); com outro papel, mostra "sem acesso" **sem deslogar**.
+  - `/login` só para quem não entrou; `/` leva ao início do papel.
+  - Depois do login, quem redireciona é só a guarda `SoAnonimo`: dois redirecionamentos disputariam o destino.
+- Componentes em `src/components/` (Botão, campo de texto, Faixa, rodapé do Inatel), reaproveitados pelas telas em `src/pages/`.
+
+## Estrutura
 
 ```
 front/
 └── src/
     ├── main.tsx
     ├── routes/        # Definição das rotas e proteção por papel
+    ├── sessao/        # Usuário logado (useSessao)
     ├── pages/         # Uma pasta por tela
     ├── components/    # Componentes reutilizáveis (Botão, Step, Card, Pill...)
     ├── api/           # Chamadas à API do back-end
-    └── styles/
+    ├── styles/
+    └── test/          # Setup dos testes e a API falsa (MSW)
 ```
+
+## Design (tokens)
+
+Os tokens do Figma ficam no `@theme` de `src/styles/index.css`:
+
+- **Cores**: só as variáveis do Figma (`primary-50/500/600/700`, `neutral-0/50/200/400/600/800` e os pares `success`/`warning`/`danger`/`info` com `-text` e `-bg`). A paleta padrão do Tailwind está desligada (`--color-*: initial`): uma classe como `bg-red-500` não gera nada. Cor nova entra primeiro no Figma, depois no `@theme`. Ex.: `bg-primary-500 text-neutral-0`, `bg-warning-bg text-warning-text`.
+- **Fonte**: Nunito Sans, a do site do Inatel, pelo pacote `@fontsource-variable/nunito-sans` (licença OFL). Ela é servida pelo próprio app, sem chamar o Google Fonts, e por isso nenhum dado do aluno vai para terceiros (LGPD). Decisão de 2026-12-14.
+- **Arredondamento**: os tamanhos padrão do Tailwind, sem copiar o Figma ao pixel (decisão de 2026-12-14): `rounded-lg` em botões e campos, `rounded-2xl` em cards e modais, `rounded-full` em pills e avatares.
+- **Logos**: `src/assets/sefitel.png` (header) e `src/assets/inatel.png` (rodapé), as versões coloridas.
 
 ## Telas e rotas
 
 Todas as telas têm versão desktop e mobile no Figma.
 
-| Rota | Tela (Figma) | Acesso |
-|---|---|---|
-| `/login` | Login | Público |
-| `/aluno` | Dashboard/Aluno | Aluno |
-| `/aluno/fisicas/:fisicaId/grupo` | Aluno/EntrarEmUmGrupo e Aluno/CriarUmGrupo (abas) | Aluno |
-| `/duvidas` | Aluno/DuvidasFrequentes | Aluno |
-| `/admin` | Dashboard/Admin (Vazio / Ativo) | Admin |
-| `/admin/edicoes/nova` | Admin/CriarEdição (Upload → Prazo → Físicas → Revisão) | Admin |
-| `/admin/alunos` | Admin/ListaAlunos | Admin |
-| `/admin/grupos` | Admin/ListaGrupos | Admin |
-| `/admin/duvidas` | Admin/DuvidasFrequentes | Admin |
+| Rota                             | Tela (Figma)                                           | Acesso  |
+| -------------------------------- | ------------------------------------------------------ | ------- |
+| `/login`                         | Login                                                  | Público |
+| `/aluno`                         | Dashboard/Aluno                                        | Aluno   |
+| `/aluno/fisicas/:fisicaId/grupo` | Aluno/EntrarEmUmGrupo e Aluno/CriarUmGrupo (abas)      | Aluno   |
+| `/duvidas`                       | Aluno/DuvidasFrequentes                                | Aluno   |
+| `/admin`                         | Dashboard/Admin (Vazio / Ativo)                        | Admin   |
+| `/admin/edicoes/nova`            | Admin/CriarEdição (Upload → Prazo → Físicas → Revisão) | Admin   |
+| `/admin/alunos`                  | Admin/ListaAlunos                                      | Admin   |
+| `/admin/grupos`                  | Admin/ListaGrupos                                      | Admin   |
+| `/admin/duvidas`                 | Admin/DuvidasFrequentes                                | Admin   |
 
-## Scripts previstos
+## Scripts
 
-| Script | Descrição |
-|---|---|
-| `npm run dev` | Servidor de desenvolvimento |
-| `npm run build` | Build de produção |
-| `npm run preview` | Serve o build localmente |
+| Script                  | Descrição                                                 |
+| ----------------------- | --------------------------------------------------------- |
+| `npm run dev`           | Servidor de desenvolvimento                               |
+| `npm run build`         | Confere os tipos e gera o build de produção em `dist/`    |
+| `npm run preview`       | Serve o build localmente                                  |
+| `npm run typecheck`     | Confere os tipos (`tsc -b`)                               |
+| `npm run lint`          | ESLint                                                    |
+| `npm run format:check`  | Prettier (`npm run format` corrige)                       |
+| `npm test`              | Testes (Vitest + Testing Library, API simulada com MSW)   |
+| `npm run test:coverage` | Testes com cobertura mínima (a mesma do back), como no CI |
+
+## Testes
+
+- Arquivos `*.test.ts(x)` ao lado do código, importando de `'vitest'` (sem globais, como no back).
+- As telas são testadas como o usuário usa: `screen.getByRole(...)` e `@testing-library/user-event`.
+- A API é simulada com o MSW (`src/test/server.ts`): cada teste registra as respostas de que precisa com `server.use(http.get(...))`. Requisição sem resposta registrada **falha o teste**, para nenhuma chamada passar despercebida. No MSW 3, essa opção se chama `onUnhandledFrame` (era `onUnhandledRequest`). Para montar as respostas: `rotaDaApi('/auth/me')` e `respostaDeErro(401, 'TOKEN_INVALIDO')` (`src/test/api.ts`).
+- O `localStorage` é limpo depois de cada teste (`src/test/setup.ts`).

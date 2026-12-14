@@ -75,7 +75,7 @@ Copie `.env.example` para `.env`. As variáveis são validadas ao iniciar (`src/
 | `DATABASE_URL`    | URL de conexão do PostgreSQL                                                                        |
 | `JWT_SECRET`      | Segredo para assinar os tokens (mín. 32 caracteres; o de exemplo é recusado em produção)            |
 | `JWT_EXPIRES_IN`  | Validade do token (ex.: `8h`)                                                                       |
-| `CORS_ORIGIN`     | Origem do front-end liberada no CORS                                                                |
+| `CORS_ORIGIN`     | Origem do front-end liberada no CORS (métodos GET, HEAD, POST, PUT e DELETE; ver `src/app.ts`)      |
 | `ADMIN_LOGIN`     | Login do admin criado pelo seed (ex.: `admin`)                                                      |
 | `ADMIN_SENHA`     | Senha do admin criado pelo seed (mín. 16 caracteres)                                                |
 | `SWAGGER_ENABLED` | Expõe o Swagger em `/docs` (`false` em produção)                                                    |

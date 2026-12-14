@@ -39,7 +39,12 @@ export async function buildApp(opcoes: FastifyServerOptions = {}) {
   });
 
   await app.register(helmet);
-  await app.register(cors, { origin: env.CORS_ORIGIN });
+  // Os métodos precisam estar listados: o padrão do @fastify/cors é só GET, HEAD e POST,
+  // e o navegador bloquearia os PUT e DELETE do front.
+  await app.register(cors, {
+    origin: env.CORS_ORIGIN,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'DELETE'],
+  });
   // Desligado por padrão; cada rota ativa com `config.rateLimit`.
   await app.register(rateLimit, {
     global: false,

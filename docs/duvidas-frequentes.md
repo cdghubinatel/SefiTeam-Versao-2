@@ -37,7 +37,7 @@ A rota não depende de como o front reordena (setinhas hoje, arrastar e soltar n
 
 ### Como o front usa (combinado)
 
-1. O admin clica em **"Reordenar"**: cada dúvida ganha setinhas ↑ e ↓ (↑ desabilitada na primeira, ↓ na última). Nesse modo, as respostas ficam recolhidas.
+1. O admin clica em **"Reordenar"**: cada dúvida ganha setinhas ↑ e ↓ (↑ desabilitada na primeira, ↓ na última).
 2. As setinhas só mudam o estado local. Nenhuma requisição é feita a cada clique.
 3. **"Salvar ordem"** envia `PUT /duvidas/ordem` com a lista de ids e substitui a lista pela resposta. Fica desabilitado enquanto a ordem não mudar.
 4. **"Cancelar"** volta à ordem anterior.
