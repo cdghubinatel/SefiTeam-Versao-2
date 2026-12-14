@@ -10,6 +10,8 @@ export default mergeConfig(
       // jest-dom (toBeInTheDocument...), limpeza do DOM e o MSW ligado em todos os testes.
       setupFiles: ['./src/test/setup.ts'],
       clearMocks: true,
+      // Desfaz os vi.spyOn depois de cada teste, mesmo quando o teste falha no meio.
+      restoreMocks: true,
       coverage: {
         include: ['src/**/*.{ts,tsx}'],
         exclude: ['src/**/*.test.{ts,tsx}', 'src/main.tsx', 'src/test/**'],
