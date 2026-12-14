@@ -36,7 +36,7 @@ describe('rotas', () => {
       logarComo(alunaMaria);
       const { router } = renderizarApp('/');
 
-      expect(await screen.findByRole('heading', { name: 'Início do aluno' })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: 'Olá, Maria Souza' })).toBeInTheDocument();
       expect(router.state.location.pathname).toBe('/aluno');
     });
 
@@ -73,7 +73,7 @@ describe('rotas', () => {
 
       await usuario.click(await screen.findByRole('link', { name: 'Voltar ao início' }));
 
-      await screen.findByRole('heading', { name: 'Início do aluno' });
+      await screen.findByRole('heading', { name: 'Olá, Maria Souza' });
       expect(router.state.location.pathname).toBe('/aluno');
     });
 
@@ -109,7 +109,7 @@ describe('rotas', () => {
       renderizarApp('/aluno');
 
       expect(screen.getByRole('status')).toHaveTextContent('Carregando...');
-      expect(await screen.findByRole('heading', { name: 'Início do aluno' })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: 'Olá, Maria Souza' })).toBeInTheDocument();
     });
 
     it('token recusado pela API (expirado ou revogado) vai para o login', async () => {
@@ -135,7 +135,7 @@ describe('rotas', () => {
       server.use(http.get(rotaDaApi('/auth/me'), () => HttpResponse.json(alunaMaria)));
       await usuario.click(screen.getByRole('button', { name: 'Tentar de novo' }));
 
-      expect(await screen.findByRole('heading', { name: 'Início do aluno' })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: 'Olá, Maria Souza' })).toBeInTheDocument();
     });
   });
 

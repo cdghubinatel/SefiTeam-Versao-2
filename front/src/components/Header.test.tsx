@@ -28,7 +28,7 @@ describe('Header', () => {
   it('aluno vê Home e Dúvidas', async () => {
     logarComo(alunaMaria);
     renderizarApp('/aluno');
-    await screen.findByRole('heading', { name: 'Início do aluno' });
+    await screen.findByRole('heading', { name: 'Olá, Maria Souza' });
 
     expect(nomesDosLinks(menuDesktop())).toEqual(['Home', 'Dúvidas']);
   });
@@ -64,7 +64,7 @@ describe('Header', () => {
 
     await usuario.click(screen.getByRole('link', { name: 'Início' }));
 
-    await screen.findByRole('heading', { name: 'Início do aluno' });
+    await screen.findByRole('heading', { name: 'Olá, Maria Souza' });
     expect(router.state.location.pathname).toBe('/aluno');
   });
 
@@ -105,7 +105,7 @@ describe('Header', () => {
     it('Esc fecha o menu', async () => {
       logarComo(alunaMaria);
       const { usuario } = renderizarApp('/aluno');
-      await screen.findByRole('heading', { name: 'Início do aluno' });
+      await screen.findByRole('heading', { name: 'Olá, Maria Souza' });
 
       await usuario.click(screen.getByRole('button', { name: 'Abrir menu' }));
       await usuario.keyboard('{Escape}');
@@ -116,7 +116,7 @@ describe('Header', () => {
     it('outras teclas não fecham o menu', async () => {
       logarComo(alunaMaria);
       const { usuario } = renderizarApp('/aluno');
-      await screen.findByRole('heading', { name: 'Início do aluno' });
+      await screen.findByRole('heading', { name: 'Olá, Maria Souza' });
 
       await usuario.click(screen.getByRole('button', { name: 'Abrir menu' }));
       await usuario.keyboard('a');
@@ -127,7 +127,7 @@ describe('Header', () => {
     it('clicar fora fecha o menu', async () => {
       logarComo(alunaMaria);
       const { usuario } = renderizarApp('/aluno');
-      await screen.findByRole('heading', { name: 'Início do aluno' });
+      await screen.findByRole('heading', { name: 'Olá, Maria Souza' });
 
       await usuario.click(screen.getByRole('button', { name: 'Abrir menu' }));
       const fundo = document.querySelector('header div[aria-hidden="true"].fixed');
@@ -142,7 +142,7 @@ describe('Header', () => {
         http.post(rotaDaApi('/auth/logout'), () => new HttpResponse(null, { status: 204 })),
       );
       const { router, usuario } = renderizarApp('/aluno');
-      await screen.findByRole('heading', { name: 'Início do aluno' });
+      await screen.findByRole('heading', { name: 'Olá, Maria Souza' });
 
       await usuario.click(screen.getByRole('button', { name: 'Abrir menu' }));
       const menuMobile = screen.getAllByRole('navigation', { name: 'Menu principal' })[1]!;
