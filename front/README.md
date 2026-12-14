@@ -40,7 +40,16 @@ A API precisa estar no ar (ver `back/README.md`). O endereço vem de `VITE_API_U
   - `<ExigePapel papel="ALUNO">` / `"ADMIN"`: sem login, vai para `/login` lembrando a página pedida (volta para ela depois de entrar); com outro papel, mostra "sem acesso" **sem deslogar**.
   - `/login` só para quem não entrou; `/` leva ao início do papel.
   - Depois do login, quem redireciona é só a guarda `SoAnonimo`: dois redirecionamentos disputariam o destino.
-- Componentes em `src/components/` (Botão, campo de texto, Faixa, rodapé do Inatel), reaproveitados pelas telas em `src/pages/`.
+  - Rota inexistente: "página não encontrada", dentro do layout para quem está logado e sem o header para quem não está.
+- **Layout das telas logadas** (`LayoutLogado`, aplicado pelo `ExigePapel`): header com o logo do SEFITEL (leva ao início) e o menu do papel (admin: Home, Alunos, Grupos, Dúvidas; aluno: Home, Dúvidas) + Sair, conteúdo e rodapé do Inatel. O item da tela atual fica destacado (`aria-current="page"`). No mobile, o menu abre por um botão e fecha pelo botão, pelo Esc, clicando fora ou escolhendo um item.
+- **Telas de estado** (`src/pages/estados/`): Sem acesso (403), Página não encontrada (404), Carregando e Erro de conexão (com "Tentar de novo"), todas montadas com o `CardDeEstado`. O Figma não tem essas telas: elas usam os componentes existentes (ver [docs/pendencias-design.md](../docs/pendencias-design.md)).
+- Componentes em `src/components/` (Botão e `LinkBotao`, campo de texto, dropdown, Faixa, pill de Status, Card de estado, Modal, Header, rodapé do Inatel), reaproveitados pelas telas em `src/pages/`:
+  - **`Modal`**: [Headless UI](https://headlessui.com/) (`@headlessui/react`, do time do Tailwind, sem estilo próprio), que cuida do foco preso no modal e devolvido a quem o abriu, do Esc, do clique fora e de deixar o resto da página inerte. As ações do rodapé (ex.: Cancelar/Confirmar) vêm da tela. Decisão de 2026-12-14: o `<dialog>` nativo não funciona no jsdom dos testes (falta o `showModal`), e escrever isso à mão é fácil de errar em acessibilidade.
+  - **`CampoDeSelecao`** (dropdown): `<select>` nativo com a seta do Figma, para filtros e campos dos modais. A lista aberta tem o visual do sistema (no celular, o seletor nativo). Decisão de 2026-12-14.
+  - **`Status`** (pill): a cor vem do significado e o texto, da tela. Formado = success, Não formado = warning, Ativa = info, Sem grupo e Finalizada = neutro (cinza, como no Dashboard/Aluno do Figma). Decisão de 2026-12-14.
+- **Datas** (`src/lib/formatos.ts`): o prazo vale até 23:59:59 de Brasília, e a API manda 16/06 como `2026-06-17T02:59:59.999Z`. `formatarData` mostra no fuso de Brasília (`16/06/2026`) em qualquer navegador; `prazoEncerrado` compara com o relógio do aparelho (a API confere de novo).
+- **Dashboard do aluno** (`/aluno`, `GET /fisicas/minhas`): um card por Física, com a pill "Sem grupo" (e "Montar meu grupo" até o prazo, ou o aviso de procurar o professor depois), "Grupo formado" ou "Grupo não formado" (abaixo do mínimo). Sem edição ativa ou sem Física, o card "Nenhuma Física disponível no momento.". O "Adicionar membros" entra com o Montar Grupo.
+- **Ícones**: [Phosphor](https://phosphoricons.com/) (`@phosphor-icons/react`), sempre pelos nomes com sufixo `Icon` (`ListIcon`, `XIcon`); os nomes sem sufixo estão obsoletos. Decisão de 2026-12-14.
 
 ## Estrutura
 

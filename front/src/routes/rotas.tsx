@@ -1,7 +1,8 @@
 import type { RouteObject } from 'react-router';
+import { DashboardAluno } from '../pages/aluno/DashboardAluno.js';
 import { LoginPage } from '../pages/login/LoginPage.js';
-import { ExigePapel, InicioPorPapel, SoAnonimo } from './guardas.js';
-import { NaoEncontrada, PaginaProvisoria } from './provisorias.js';
+import { ExigePapel, InicioPorPapel, RotaInexistente, SoAnonimo } from './guardas.js';
+import { PaginaProvisoria } from './provisorias.js';
 import { RaizDaSessao } from './RaizDaSessao.js';
 
 /** Todas as rotas do app (tabela em front/README.md). */
@@ -13,13 +14,25 @@ export const rotas: RouteObject[] = [
       { element: <SoAnonimo />, children: [{ path: '/login', element: <LoginPage /> }] },
       {
         element: <ExigePapel papel="ALUNO" />,
-        children: [{ path: '/aluno', element: <PaginaProvisoria titulo="Início do aluno" /> }],
+        children: [
+          { path: '/aluno', element: <DashboardAluno /> },
+          {
+            path: '/aluno/fisicas/:fisicaId/grupo',
+            element: <PaginaProvisoria titulo="Montar grupo" />,
+          },
+          { path: '/duvidas', element: <PaginaProvisoria titulo="Dúvidas frequentes" /> },
+        ],
       },
       {
         element: <ExigePapel papel="ADMIN" />,
-        children: [{ path: '/admin', element: <PaginaProvisoria titulo="Início do admin" /> }],
+        children: [
+          { path: '/admin', element: <PaginaProvisoria titulo="Início do admin" /> },
+          { path: '/admin/alunos', element: <PaginaProvisoria titulo="Lista de alunos" /> },
+          { path: '/admin/grupos', element: <PaginaProvisoria titulo="Lista de grupos" /> },
+          { path: '/admin/duvidas', element: <PaginaProvisoria titulo="Dúvidas frequentes" /> },
+        ],
       },
-      { path: '*', element: <NaoEncontrada /> },
+      { path: '*', element: <RotaInexistente /> },
     ],
   },
 ];

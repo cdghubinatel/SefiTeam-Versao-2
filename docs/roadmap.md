@@ -51,12 +51,12 @@ Telas do [Figma](https://www.figma.com/design/I1xx6CkhTr5MQHD0WsgLb7/Sefiteam), 
 2. [x] **Tailwind + tokens do Figma**: só as cores do Figma no `@theme` (paleta padrão desligada), fonte Nunito Sans (a do site do Inatel) servida pelo app e os logos.
 3. [x] **Cliente da API** (`src/api/`): token, `401` de sessão desloga, `403` não desloga, erros como `ErroDaApi`, TanStack Query configurado e os tipos importados dos schemas Zod do back.
 4. [x] **Rotas + Login**: sessão (`useSessao`), rotas protegidas por papel, volta à página pedida depois do login, tela de login com os erros da API. Telas do aluno e do admin ainda provisórias. Corrigiu no back o CORS, que bloqueava PUT e DELETE.
-5. [ ] **Layout**: header, menu mobile, telas 403 e 404.
-6. [ ] **Componentes base**: Botão, Faixa, Card de estado, pill de Status, Modal, campo e dropdown.
-7. [ ] **Dashboard do aluno**.
+5. [x] **Layout**: header com o menu do papel, menu mobile, telas de estado (sem acesso, não encontrada, carregando, erro de conexão) com o Card de estado, ícones Phosphor. Rotas provisórias para Alunos, Grupos e Dúvidas.
+6. [x] **Componentes base**: pill de Status, Modal (Headless UI) e dropdown (`<select>` nativo), somados ao Botão, campo, Faixa e Card de estado.
+7. [x] **Dashboard do aluno**: card por Física (sem grupo, grupo formado ou não formado, prazo encerrado), estado vazio, carregando e erro. Nome longo quebra a linha (o Figma corta). O "Adicionar membros" entra na entrega 8.
 8. [ ] **Montar Grupo** (criar e entrar) e **Adicionar membros**.
 9. [ ] **Dúvidas do aluno**.
-10. [ ] **Dashboard do admin** + seletor de edição.
+10. [ ] **Dashboard do admin** + seletor de edição. Decidido em 2026-12-14: a edição escolhida fica na URL (`?edicao=3`), usada também por Alunos e Grupos; edição finalizada mostra a pill "Finalizada" e esconde as ações de escrita. Card da Física com "14/20 grupos formados" também no mobile (o Figma mostra só "20/20"). Nas "Ações rápidas", só os botões que navegam (Editar Grupos, Editar Dúvidas Frequentes, Criar nova edição); "Exportar Planilha de Grupos" e "Adicionar Aluno" entram com a lista de grupos e a de alunos.
 11. [ ] **Lista de grupos** (admin).
 12. [ ] **Lista de alunos** (admin) + exportar.
 13. [ ] **Dúvidas do admin** (adicionar, editar, apagar, reordenar).

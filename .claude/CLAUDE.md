@@ -83,7 +83,7 @@ Armadilhas conhecidas:
 
 ## Front-end (`front/`)
 
-Em construção, em 15 entregas (lista e andamento em `docs/roadmap.md`, seção Front-end). Stack: React 19 + TypeScript + Vite 8 + React Router (modo data, SPA) + Tailwind CSS v4 + TanStack Query v5; testes com Vitest + Testing Library + MSW; telas e rotas em `front/README.md`; design no Figma (link no `README.md`). O token fica no `localStorage` e vai em `Authorization: Bearer <token>`; `401` → apagar o token e ir para `/login`; `403` → tela "sem acesso" (sem deslogar).
+Em construção, em 15 entregas (lista e andamento em `docs/roadmap.md`, seção Front-end). Stack: React 19 + TypeScript + Vite 8 + React Router (modo data, SPA) + Tailwind CSS v4 + TanStack Query v5 + Headless UI (Modal) + Phosphor (ícones); testes com Vitest + Testing Library + MSW; telas e rotas em `front/README.md`; design no Figma (link no `README.md`). O token fica no `localStorage` e vai em `Authorization: Bearer <token>`; `401` → apagar o token e ir para `/login`; `403` → tela "sem acesso" (sem deslogar).
 
 ```bash
 npm run dev              # dentro de front/: http://localhost:5173 (a API libera essa origem no CORS)
@@ -99,5 +99,9 @@ Convenções:
 - **Tipos da API vêm do back**: em `src/api/tipos.ts`, `import type` dos schemas Zod (`@back/modules/<dominio>/schemas.js`) com `z.infer`. Nunca escrever à mão o formato de uma resposta, e nunca importar valor de `@back/*` (o ESLint recusa). Mudou um schema do back → rodar o `typecheck` do front também.
 - Testes da API com `rotaDaApi(...)` e `respostaDeErro(...)` de `src/test/api.ts`.
 - **Sessão e rotas**: `useSessao()` (`src/sessao/`) dá o estado (`carregando`, `erro`, `anonimo`, `logado` + `usuario`), `entrar` e `sair`; o usuário fica no cache do TanStack Query (chave `['sessao']`), e sair ou a sessão cair limpa o resto do cache. Rotas em `src/routes/rotas.tsx`, protegidas por `<ExigePapel papel="...">` (sem login → `/login` lembrando a página; outro papel → "sem acesso", sem deslogar). Depois do login, quem redireciona é só a guarda `SoAnonimo` (dois redirecionamentos disputariam o destino).
-- Testes de tela: `renderizarApp('/rota')` e `logarComo(usuario)` de `src/test/app.tsx` (app inteiro com `createMemoryRouter`).
+- Testes de tela: `renderizarApp('/rota')` e `logarComo(usuario)` de `src/test/app.tsx` (app inteiro com `createMemoryRouter`). O `src/test/server.ts` tem uma resposta padrão só para `GET /fisicas/minhas` (vazia), porque todo login de aluno passa pelo dashboard; o teste que precisa de dados usa `server.use(...)`, que tem prioridade.
+- Tela atrás do `ExigePapel` lê o usuário com `useUsuarioLogado()`. Datas da API pelo `formatarData` (fuso de Brasília), prazo pelo `prazoEncerrado` (`src/lib/formatos.ts`).
+- Telas logadas já ganham header, menu e rodapé pelo `ExigePapel` (`LayoutLogado`): a página só monta o conteúdo. Menu por papel em `MENU` (`src/components/Header.tsx`). Estados (sem acesso, não encontrada, carregando, erro) em `src/pages/estados/`, com o `CardDeEstado`.
+- Ícones: Phosphor (`@phosphor-icons/react`), só os nomes com sufixo `Icon` (`ListIcon`); os sem sufixo estão obsoletos.
+- Modal sempre pelo `Modal` (`src/components/`, Headless UI por baixo), nunca `<dialog>` nativo (não funciona no jsdom). Dropdown pelo `CampoDeSelecao` (`<select>` nativo). Pill pelo `Status`, com a variante pelo significado (`formado`, `naoFormado`, `semGrupo`, `ativa`, `finalizada`).
 - Antes de cada tela, conferir em `docs/pendencias-design.md` os itens marcados "fica para o front": um `[x]` ali **não** quer dizer que o front já tem.

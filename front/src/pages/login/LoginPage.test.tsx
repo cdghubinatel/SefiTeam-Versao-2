@@ -48,7 +48,7 @@ describe('LoginPage', () => {
 
     await preencherEEntrar(usuario, 'GES589', 'maria');
 
-    expect(await screen.findByRole('heading', { name: 'Início do aluno' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Olá, Maria Souza' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/aluno');
     expect(corpos).toEqual([{ login: 'GES589', senha: 'maria' }]);
     expect(lerToken()).toBe('token.novo');
@@ -153,7 +153,7 @@ describe('LoginPage', () => {
     await usuario.type(screen.getByLabelText('Senha'), 'maria');
     await usuario.click(screen.getByRole('button', { name: 'Entrar' }));
 
-    expect(await screen.findByRole('heading', { name: 'Início do aluno' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Olá, Maria Souza' })).toBeInTheDocument();
   });
 
   it('desabilita o botão enquanto envia (evita clique duplo)', async () => {
@@ -170,7 +170,7 @@ describe('LoginPage', () => {
     const botao = screen.getByRole('button', { name: 'Entrando...' });
     expect(botao).toBeDisabled();
     expect(botao).toHaveAttribute('aria-busy', 'true');
-    await screen.findByRole('heading', { name: 'Início do aluno' });
+    await screen.findByRole('heading', { name: 'Olá, Maria Souza' });
   });
 
   it('entra com Enter no campo de senha', async () => {
@@ -180,6 +180,6 @@ describe('LoginPage', () => {
     await usuario.type(await screen.findByLabelText('Login'), 'GES589');
     await usuario.type(screen.getByLabelText('Senha'), 'maria{Enter}');
 
-    expect(await screen.findByRole('heading', { name: 'Início do aluno' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Olá, Maria Souza' })).toBeInTheDocument();
   });
 });
