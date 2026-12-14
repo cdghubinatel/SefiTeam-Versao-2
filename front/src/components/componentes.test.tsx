@@ -2,8 +2,10 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Botao } from './Botao.js';
+import { CampoDeSelecao } from './CampoDeSelecao.js';
 import { CampoDeTexto } from './CampoDeTexto.js';
 import { Faixa } from './Faixa.js';
+import { Status } from './Status.js';
 
 describe('Botao', () => {
   it('é type="button" por padrão (não envia formulário sem querer)', () => {
@@ -66,6 +68,49 @@ describe('CampoDeTexto', () => {
     );
 
     expect(screen.getByLabelText('Login').id).not.toBe(screen.getByLabelText('Senha').id);
+  });
+});
+
+describe('CampoDeSelecao', () => {
+  it('liga o rótulo ao select e troca a opção', async () => {
+    render(
+      <CampoDeSelecao rotulo="Física" defaultValue="">
+        <option value="">Todas</option>
+        <option value="1">Fis1</option>
+        <option value="2">Fis2</option>
+      </CampoDeSelecao>,
+    );
+
+    const campo = screen.getByRole('combobox', { name: 'Física' });
+    expect(campo).toHaveValue('');
+
+    await userEvent.selectOptions(campo, 'Fis2');
+
+    expect(campo).toHaveValue('2');
+  });
+
+  it('desabilitado (ex.: Física travada no "Editar aluno")', () => {
+    render(
+      <CampoDeSelecao rotulo="Física" disabled>
+        <option>Fis1</option>
+      </CampoDeSelecao>,
+    );
+
+    expect(screen.getByRole('combobox', { name: 'Física' })).toBeDisabled();
+  });
+});
+
+describe('Status', () => {
+  it.each([
+    ['formado', 'bg-success-bg', 'text-success-text'],
+    ['naoFormado', 'bg-warning-bg', 'text-warning-text'],
+    ['semGrupo', 'bg-danger-bg', 'text-danger-text'],
+    ['ativa', 'bg-info-bg', 'text-info-text'],
+    ['finalizada', 'bg-neutral-200', 'text-neutral-600'],
+  ] as const)('%s usa as cores do Figma', (variante, fundo, texto) => {
+    render(<Status variante={variante}>Texto da tela</Status>);
+
+    expect(screen.getByText('Texto da tela')).toHaveClass(fundo, texto, 'rounded-full');
   });
 });
 
