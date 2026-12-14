@@ -82,4 +82,16 @@ Armadilhas conhecidas:
 
 ## Front-end (`front/`)
 
-Ainda não iniciado. Planejado: React + TypeScript + Vite + React Router + Tailwind CSS v4 + TanStack Query v5; telas e rotas em `front/README.md`; design no Figma (link no `README.md`). O token fica no `localStorage` e vai em `Authorization: Bearer <token>`; `401` → apagar o token e ir para `/login`; `403` → tela "sem acesso" (sem deslogar).
+Em construção, em 15 entregas (lista e andamento em `docs/roadmap.md`, seção Front-end). Stack: React 19 + TypeScript + Vite 8 + React Router (modo data, SPA) + Tailwind CSS v4 + TanStack Query v5; testes com Vitest + Testing Library + MSW; telas e rotas em `front/README.md`; design no Figma (link no `README.md`). O token fica no `localStorage` e vai em `Authorization: Bearer <token>`; `401` → apagar o token e ir para `/login`; `403` → tela "sem acesso" (sem deslogar).
+
+```bash
+npm run dev              # dentro de front/: http://localhost:5173 (a API libera essa origem no CORS)
+npm run typecheck && npm run lint && npm run format:check && npm run test:coverage && npm run build
+```
+
+Convenções:
+
+- **Mesmo padrão do back**: ESLint com `recommendedTypeChecked` (+ `react-hooks` e `react-refresh`), Prettier igual, TypeScript `~6.0`, imports relativos com `.js`, `import type` para tipos, cobertura mínima igual. Não trocar pelo oxlint/TS 7 do template novo do Vite (decisão de 2026-12-14).
+- **Componentizado**: os componentes do Figma (Botão, Faixa, Card de estado, Status, Modal, Header) viram componentes em `src/components/`, e as telas em `src/pages/` só os montam. Só cores e estilos que existem no Figma.
+- Testes `*.test.ts(x)` ao lado do código, importando de `'vitest'`; telas testadas por papel/texto (`screen.getByRole`) e `user-event`; API simulada com MSW (`server.use(...)` de `src/test/server.ts`). Requisição sem resposta registrada falha o teste (MSW 3: `onUnhandledFrame: 'error'`).
+- Antes de cada tela, conferir em `docs/pendencias-design.md` os itens marcados "fica para o front": um `[x]` ali **não** quer dizer que o front já tem.

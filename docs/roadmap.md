@@ -45,7 +45,23 @@ O front-end só começa quando o back-end estiver finalizado. Ordem combinada:
 
 ## Front-end
 
-- [ ] Iniciar o projeto (React + Vite + React Router) e implementar as telas do [Figma](https://www.figma.com/design/I1xx6CkhTr5MQHD0WsgLb7/Sefiteam), conforme o [front/README.md](../front/README.md). Só depois do back-end finalizado.
+Telas do [Figma](https://www.figma.com/design/I1xx6CkhTr5MQHD0WsgLb7/Sefiteam), conforme o [front/README.md](../front/README.md). Plano de 2026-12-14, em 15 entregas, cada uma com testes e as verificações do CI. Os itens de [pendencias-design.md](pendencias-design.md) marcados "fica para o front" (estados de erro, carregando e vazio, seletor de edição...) entram na entrega da tela correspondente.
+
+1. [x] **Esqueleto**: Vite + React + TypeScript, ESLint e Prettier no padrão do back, Vitest + Testing Library + MSW e o CI (`front-ci.yml`).
+2. [ ] **Tailwind + tokens do Figma** (cores, fonte, raios no `@theme`).
+3. [ ] **Cliente da API** (`src/api/`): token, `401` desloga, `403` vai para "sem acesso", erros no formato `{ erro: { codigo, mensagem } }`.
+4. [ ] **Rotas + Login**: proteção por papel.
+5. [ ] **Layout**: header, menu mobile, telas 403 e 404.
+6. [ ] **Componentes base**: Botão, Faixa, Card de estado, pill de Status, Modal, campo e dropdown.
+7. [ ] **Dashboard do aluno**.
+8. [ ] **Montar Grupo** (criar e entrar) e **Adicionar membros**.
+9. [ ] **Dúvidas do aluno**.
+10. [ ] **Dashboard do admin** + seletor de edição.
+11. [ ] **Lista de grupos** (admin).
+12. [ ] **Lista de alunos** (admin) + exportar.
+13. [ ] **Dúvidas do admin** (adicionar, editar, apagar, reordenar).
+14. [ ] **Criar edição** (leitura da planilha com `read-excel-file`).
+15. [ ] **Fechamento**: teste de ponta a ponta com a API, documentação.
 
 ## Futuro
 
