@@ -55,7 +55,7 @@ Telas do [Figma](https://www.figma.com/design/I1xx6CkhTr5MQHD0WsgLb7/Sefiteam), 
 6. [x] **Componentes base**: pill de Status, Modal (Headless UI) e dropdown (`<select>` nativo), somados ao Botão, campo, Faixa e Card de estado.
 7. [x] **Dashboard do aluno**: card por Física (sem grupo, grupo formado ou não formado, prazo encerrado), estado vazio, carregando e erro. Nome longo quebra a linha (o Figma corta). O "Adicionar membros" entra na entrega 8.
 8. [x] **Montar Grupo** (criar e entrar) e **Adicionar membros**: abas, busca de colegas pela API, confirmação em modal, erros da API no modal e mensagem de sucesso no dashboard.
-9. [ ] **Dúvidas do aluno**.
+9. [x] **Dúvidas do aluno**: lista na ordem do admin, com as quebras de linha da resposta, estado vazio, carregando e erro.
 10. [ ] **Dashboard do admin** + seletor de edição. Decidido em 2026-12-14: a edição escolhida fica na URL (`?edicao=3`), usada também por Alunos e Grupos; edição finalizada mostra a pill "Finalizada" e esconde as ações de escrita. Card da Física com "14/20 grupos formados" também no mobile (o Figma mostra só "20/20"). Nas "Ações rápidas", só os botões que navegam (Editar Grupos, Editar Dúvidas Frequentes, Criar nova edição); "Exportar Planilha de Grupos" e "Adicionar Aluno" entram com a lista de grupos e a de alunos.
 11. [ ] **Lista de grupos** (admin).
 12. [ ] **Lista de alunos** (admin) + exportar.
