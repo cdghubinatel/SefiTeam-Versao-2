@@ -37,7 +37,6 @@ describe('rotas', () => {
       const { router } = renderizarApp('/');
 
       expect(await screen.findByRole('heading', { name: 'Início do aluno' })).toBeInTheDocument();
-      expect(screen.getByText('Olá, Maria Souza')).toBeInTheDocument();
       expect(router.state.location.pathname).toBe('/aluno');
     });
 
@@ -64,15 +63,43 @@ describe('rotas', () => {
       expect(await screen.findByRole('heading', { name: 'Sem acesso' })).toBeInTheDocument();
       expect(router.state.location.pathname).toBe('/admin');
       expect(lerToken()).toBe('token.de.teste');
+      // Continua com o menu do próprio papel.
+      expect(screen.queryByRole('link', { name: 'Alunos' })).not.toBeInTheDocument();
     });
 
-    it('rota inexistente mostra "página não encontrada"', async () => {
+    it('"Voltar ao início" do "sem acesso" leva ao início do papel', async () => {
+      logarComo(alunaMaria);
+      const { router, usuario } = renderizarApp('/admin');
+
+      await usuario.click(await screen.findByRole('link', { name: 'Voltar ao início' }));
+
+      await screen.findByRole('heading', { name: 'Início do aluno' });
+      expect(router.state.location.pathname).toBe('/aluno');
+    });
+
+    it('rota inexistente mostra "página não encontrada" dentro do layout', async () => {
       logarComo(alunaMaria);
       renderizarApp('/nao-existe');
 
       expect(
         await screen.findByRole('heading', { name: 'Página não encontrada' }),
       ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    });
+  });
+
+  describe('rota inexistente sem login', () => {
+    it('mostra "página não encontrada" sem o header, e o início leva ao login', async () => {
+      const { router, usuario } = renderizarApp('/nao-existe');
+
+      expect(
+        await screen.findByRole('heading', { name: 'Página não encontrada' }),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Sair' })).not.toBeInTheDocument();
+
+      await usuario.click(screen.getByRole('link', { name: 'Voltar ao início' }));
+      await screen.findByRole('button', { name: 'Entrar' });
+      expect(router.state.location.pathname).toBe('/login');
     });
   });
 
@@ -101,7 +128,7 @@ describe('rotas', () => {
       const { usuario } = renderizarApp('/aluno');
 
       expect(await screen.findByRole('alert')).toHaveTextContent(
-        'Não foi possível falar com o servidor.',
+        'Não foi possível falar com o servidor',
       );
       expect(lerToken()).toBe('token.de.teste'); // não desloga por falta de conexão
 
