@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router';
 import { DashboardAluno } from '../pages/aluno/DashboardAluno.js';
 import { MontarGrupo } from '../pages/aluno/MontarGrupo.js';
+import { DuvidasAluno } from '../pages/duvidas/DuvidasAluno.js';
 import { LoginPage } from '../pages/login/LoginPage.js';
 import { ExigePapel, InicioPorPapel, RotaInexistente, SoAnonimo } from './guardas.js';
 import { PaginaProvisoria } from './provisorias.js';
@@ -18,7 +19,7 @@ export const rotas: RouteObject[] = [
         children: [
           { path: '/aluno', element: <DashboardAluno /> },
           { path: '/aluno/fisicas/:fisicaId/grupo', element: <MontarGrupo /> },
-          { path: '/duvidas', element: <PaginaProvisoria titulo="Dúvidas frequentes" /> },
+          { path: '/duvidas', element: <DuvidasAluno /> },
         ],
       },
       {
