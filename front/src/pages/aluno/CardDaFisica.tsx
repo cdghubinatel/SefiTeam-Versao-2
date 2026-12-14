@@ -1,15 +1,23 @@
+import { useState } from 'react';
 import type { FisicaDoAluno, Grupo } from '../../api/tipos.js';
-import { Avatar } from '../../components/Avatar.js';
-import { LinkBotao } from '../../components/Botao.js';
+import { Botao, LinkBotao } from '../../components/Botao.js';
 import { Card } from '../../components/Card.js';
 import { Status } from '../../components/Status.js';
 import { formatarData, prazoEncerrado } from '../../lib/formatos.js';
+import { ListaDeIntegrantes } from './ListaDeIntegrantes.js';
+import { ModalAdicionarMembros } from './ModalAdicionarMembros.js';
 
-type Props = { fisica: FisicaDoAluno; dataLimite: string };
+type Props = {
+  fisica: FisicaDoAluno;
+  dataLimite: string;
+  /** Mensagem de sucesso depois de adicionar colegas ao grupo. */
+  aoConcluir: (mensagem: string) => void;
+};
 
 /** Card de uma Física no dashboard do aluno: o grupo dele, ou o caminho para montar um. */
-export function CardDaFisica({ fisica, dataLimite }: Props) {
+export function CardDaFisica({ fisica, dataLimite, aoConcluir }: Props) {
   const { grupo } = fisica;
+  const encerrado = prazoEncerrado(dataLimite);
   return (
     <Card className="flex flex-col items-center gap-4 text-center">
       <div className="flex flex-wrap items-center justify-center gap-2">
@@ -25,33 +33,37 @@ export function CardDaFisica({ fisica, dataLimite }: Props) {
       </div>
 
       {grupo ? (
-        <DadosDoGrupo grupo={grupo} fisica={fisica} />
+        <DadosDoGrupo grupo={grupo} fisica={fisica} encerrado={encerrado} aoConcluir={aoConcluir} />
+      ) : encerrado ? (
+        <p className="text-sm text-neutral-600">
+          Prazo encerrado. Procure o professor para entrar num grupo.
+        </p>
       ) : (
-        <SemGrupo fisicaId={fisica.id} dataLimite={dataLimite} />
+        <>
+          <p className="text-sm text-neutral-600">Prazo: {formatarData(dataLimite)}</p>
+          <LinkBotao to={`/aluno/fisicas/${fisica.id}/grupo`} className="w-full">
+            Montar meu grupo
+          </LinkBotao>
+        </>
       )}
     </Card>
   );
 }
 
-function SemGrupo({ fisicaId, dataLimite }: { fisicaId: number; dataLimite: string }) {
-  if (prazoEncerrado(dataLimite)) {
-    return (
-      <p className="text-sm text-neutral-600">
-        Prazo encerrado. Procure o professor para entrar num grupo.
-      </p>
-    );
-  }
-  return (
-    <>
-      <p className="text-sm text-neutral-600">Prazo: {formatarData(dataLimite)}</p>
-      <LinkBotao to={`/aluno/fisicas/${fisicaId}/grupo`} className="w-full">
-        Montar meu grupo
-      </LinkBotao>
-    </>
-  );
-}
-
-function DadosDoGrupo({ grupo, fisica }: { grupo: Grupo; fisica: FisicaDoAluno }) {
+function DadosDoGrupo({
+  grupo,
+  fisica,
+  encerrado,
+  aoConcluir,
+}: {
+  grupo: Grupo;
+  fisica: FisicaDoAluno;
+  encerrado: boolean;
+  aoConcluir: (mensagem: string) => void;
+}) {
+  const [adicionando, setAdicionando] = useState(false);
+  // O botão some com o grupo cheio ou depois do prazo (pendencias-design.md).
+  const podeAdicionar = !encerrado && grupo.integrantes.length < fisica.maximoIntegrantes;
   return (
     <>
       <div className="text-neutral-800">
@@ -61,20 +73,27 @@ function DadosDoGrupo({ grupo, fisica }: { grupo: Grupo; fisica: FisicaDoAluno }
           Número de Integrantes: {grupo.integrantes.length}/{fisica.maximoIntegrantes}
         </p>
       </div>
-      <ul aria-label={`Integrantes do grupo ${grupo.numero}`} className="flex flex-col gap-3">
-        {grupo.integrantes.map((integrante) => (
-          <li key={integrante.id} className="flex items-center gap-3 text-left">
-            <Avatar nome={integrante.nome} />
-            <div className="text-sm">
-              <p className="text-neutral-800">{integrante.nome}</p>
-              <p className="text-neutral-600">
-                {[integrante.curso, integrante.matricula].filter(Boolean).join(' ')} · Turma{' '}
-                {fisica.codigo}-{integrante.turma}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <ListaDeIntegrantes
+        alunos={grupo.integrantes}
+        codigoDaFisica={fisica.codigo}
+        rotulo={`Integrantes do grupo ${grupo.numero}`}
+      />
+      {podeAdicionar && (
+        <Botao className="w-full" onClick={() => setAdicionando(true)}>
+          Adicionar membros
+        </Botao>
+      )}
+      {adicionando && (
+        <ModalAdicionarMembros
+          grupo={grupo}
+          fisica={fisica}
+          aoFechar={() => setAdicionando(false)}
+          aoConcluir={(mensagem) => {
+            setAdicionando(false);
+            aoConcluir(mensagem);
+          }}
+        />
+      )}
     </>
   );
 }

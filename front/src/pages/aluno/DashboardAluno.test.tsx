@@ -1,46 +1,19 @@
 import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
-import type { FisicaDoAluno, Grupo, MinhasFisicas } from '../../api/tipos.js';
+import type { MinhasFisicas } from '../../api/tipos.js';
 import { respostaDeErro, rotaDaApi } from '../../test/api.js';
 import { alunaMaria, logarComo, renderizarApp } from '../../test/app.js';
+import {
+  PRAZO_FUTURO,
+  PRAZO_PASSADO,
+  fisica,
+  grupo,
+  responderMinhasFisicas,
+} from '../../test/grupos.js';
 import { server } from '../../test/server.js';
 
-// 16/06/2099 23:59:59 em Brasília, como a API manda.
-const PRAZO_FUTURO = '2099-06-17T02:59:59.999Z';
-const PRAZO_PASSADO = '2020-06-17T02:59:59.999Z';
-
-function fisica(dados: Partial<FisicaDoAluno> = {}): FisicaDoAluno {
-  return {
-    id: 1,
-    codigo: 'Fis1',
-    nome: 'Física 1',
-    minimoIntegrantes: 2,
-    maximoIntegrantes: 4,
-    multiturma: false,
-    turma: 'A',
-    grupo: null,
-    ...dados,
-  };
-}
-
-function grupo(dados: Partial<Grupo> = {}): Grupo {
-  return {
-    id: 10,
-    numero: 2,
-    fisicaId: 3,
-    formado: true,
-    integrantes: [
-      { id: 7, nome: 'Maria Souza', curso: 'GES', matricula: '589', turma: 'A' },
-      { id: 8, nome: 'João Victor Godoy da Silva', curso: 'GEC', matricula: '1020', turma: 'A' },
-    ],
-    ...dados,
-  };
-}
-
-function responder(dados: MinhasFisicas) {
-  server.use(http.get(rotaDaApi('/fisicas/minhas'), () => HttpResponse.json(dados)));
-}
+const responder = responderMinhasFisicas;
 
 async function abrirDashboard() {
   logarComo(alunaMaria);
