@@ -58,7 +58,7 @@ describe('requisicao', () => {
       expect(await capturadas[0]?.json()).toEqual({ login: 'GES589', senha: 'maria' });
     });
 
-    it('sem corpo, não envia Content-Type (a API recusa JSON vazio)', async () => {
+    it('sem corpo, não envia Content-Type', async () => {
       const capturadas = capturarRequisicao('post', '/auth/logout', 204);
 
       await requisicao('/auth/logout', { metodo: 'POST' });

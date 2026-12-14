@@ -45,7 +45,7 @@ export async function requisicao<T>(caminho: string, opcoes: OpcoesDaRequisicao 
   if (token) {
     cabecalhos.set('Authorization', `Bearer ${token}`);
   }
-  // Só com corpo: a API recusa Content-Type JSON com o corpo vazio (ex.: POST /auth/logout).
+  // Só com corpo (ex.: POST /auth/logout vai sem): não há conteúdo para declarar.
   if (corpo !== undefined) {
     cabecalhos.set('Content-Type', 'application/json');
   }
