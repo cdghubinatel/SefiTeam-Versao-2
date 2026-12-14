@@ -104,7 +104,7 @@ describe('Status', () => {
   it.each([
     ['formado', 'bg-success-bg', 'text-success-text'],
     ['naoFormado', 'bg-warning-bg', 'text-warning-text'],
-    ['semGrupo', 'bg-danger-bg', 'text-danger-text'],
+    ['semGrupo', 'bg-neutral-200', 'text-neutral-600'],
     ['ativa', 'bg-info-bg', 'text-info-text'],
     ['finalizada', 'bg-neutral-200', 'text-neutral-600'],
   ] as const)('%s usa as cores do Figma', (variante, fundo, texto) => {

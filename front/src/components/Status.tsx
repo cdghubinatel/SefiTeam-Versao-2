@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 
 // Pill de Status do Figma, com os pares de cor texto/fundo das variáveis (decisão de 2026-12-14).
+// "Sem grupo" é cinza, como no Dashboard/Aluno do Figma.
 const VARIANTES = {
   formado: 'bg-success-bg text-success-text',
   naoFormado: 'bg-warning-bg text-warning-text',
-  semGrupo: 'bg-danger-bg text-danger-text',
+  semGrupo: 'bg-neutral-200 text-neutral-600',
   ativa: 'bg-info-bg text-info-text',
   finalizada: 'bg-neutral-200 text-neutral-600',
 } as const;

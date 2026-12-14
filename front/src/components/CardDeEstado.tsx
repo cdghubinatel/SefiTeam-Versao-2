@@ -9,10 +9,19 @@ type Props = {
   acao?: ReactNode;
   /** `alert` para erros (lido na hora pelo leitor de tela), `status` para "carregando". */
   role?: 'alert' | 'status';
+  /** `h2` quando a tela já tem o próprio `h1` (ex.: "Olá, Maria" no dashboard vazio). */
+  nivelDoTitulo?: 'h1' | 'h2';
 };
 
 /** Card de estado do Figma: vazio, sem acesso, não encontrado, erro e carregando. */
-export function CardDeEstado({ icone, titulo, descricao, acao, role }: Props) {
+export function CardDeEstado({
+  icone,
+  titulo,
+  descricao,
+  acao,
+  role,
+  nivelDoTitulo: Titulo = 'h1',
+}: Props) {
   return (
     <section
       role={role}
@@ -24,7 +33,7 @@ export function CardDeEstado({ icone, titulo, descricao, acao, role }: Props) {
       >
         {icone}
       </span>
-      <h1 className="text-lg font-semibold text-neutral-800">{titulo}</h1>
+      <Titulo className="text-lg font-semibold text-neutral-800">{titulo}</Titulo>
       {descricao && <p className="text-sm text-neutral-600">{descricao}</p>}
       {acao && <div className="mt-2 flex w-full flex-col">{acao}</div>}
     </section>
