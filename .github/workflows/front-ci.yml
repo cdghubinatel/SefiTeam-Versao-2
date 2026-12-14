@@ -5,10 +5,15 @@ on:
     branches: [main]
     paths:
       - 'front/**'
+      # Os tipos da API vêm dos schemas do back (import type): mudou lá, confere o front.
+      - 'back/src/modules/*/schemas.ts'
+      - 'back/src/shared/errors/schemas.ts'
       - '.github/workflows/front-ci.yml'
   pull_request:
     paths:
       - 'front/**'
+      - 'back/src/modules/*/schemas.ts'
+      - 'back/src/shared/errors/schemas.ts'
       - '.github/workflows/front-ci.yml'
 
 permissions:
