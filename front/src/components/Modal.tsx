@@ -22,13 +22,12 @@ export function Modal({ aberto, aoFechar, titulo, children, acoes }: Props) {
       <DialogBackdrop className="fixed inset-0 bg-neutral-800/50" />
       <div className="fixed inset-0 flex items-center justify-center overflow-y-auto p-4">
         <DialogPanel className="flex w-full max-w-lg flex-col gap-4 rounded-2xl bg-neutral-0 p-6 shadow-lg">
-          <DialogTitle className="text-lg font-semibold text-neutral-800">{titulo}</DialogTitle>
+          <DialogTitle className="text-center text-lg font-semibold text-primary-600">
+            {titulo}
+          </DialogTitle>
           {children}
-          {acoes && (
-            <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              {acoes}
-            </div>
-          )}
+          {/* Como no Figma: os botões dividem a largura (Cancelar à esquerda, Confirmar à direita). */}
+          {acoes && <div className="mt-2 grid auto-cols-fr grid-flow-col gap-3">{acoes}</div>}
         </DialogPanel>
       </div>
     </Dialog>
