@@ -56,7 +56,7 @@ Telas do [Figma](https://www.figma.com/design/I1xx6CkhTr5MQHD0WsgLb7/Sefiteam), 
 7. [ ] **Dashboard do aluno**.
 8. [ ] **Montar Grupo** (criar e entrar) e **Adicionar membros**.
 9. [ ] **Dúvidas do aluno**.
-10. [ ] **Dashboard do admin** + seletor de edição.
+10. [ ] **Dashboard do admin** + seletor de edição. Decidido em 2026-12-14: a edição escolhida fica na URL (`?edicao=3`), usada também por Alunos e Grupos; edição finalizada mostra a pill "Finalizada" e esconde as ações de escrita. Card da Física com "14/20 grupos formados" também no mobile (o Figma mostra só "20/20"). Nas "Ações rápidas", só os botões que navegam (Editar Grupos, Editar Dúvidas Frequentes, Criar nova edição); "Exportar Planilha de Grupos" e "Adicionar Aluno" entram com a lista de grupos e a de alunos.
 11. [ ] **Lista de grupos** (admin).
 12. [ ] **Lista de alunos** (admin) + exportar.
 13. [ ] **Dúvidas do admin** (adicionar, editar, apagar, reordenar).
