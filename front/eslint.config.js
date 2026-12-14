@@ -18,6 +18,20 @@ export default defineConfig(
     },
     rules: {
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      // Do back, só tipos: um import de valor levaria código do back para o app (e o Vite
+      // nem resolve o caminho @back/...).
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@back/*'],
+              allowTypeImports: true,
+              message: 'Do back, importe só tipos (import type).',
+            },
+          ],
+        },
+      ],
     },
   },
   // Regras dos hooks do React e do recarregamento do Vite (só nos arquivos do app).

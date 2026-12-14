@@ -17,7 +17,14 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
-    "skipLibCheck": true
+    "skipLibCheck": true,
+
+    // Tipos da API importados dos schemas Zod do back (só `import type`, ver front/README.md).
+    // O zod dos arquivos do back resolve para o do front: o CI do front não instala o back.
+    "paths": {
+      "@back/*": ["../back/src/*"],
+      "zod": ["./node_modules/zod"]
+    }
   },
   "include": ["src"]
 }
