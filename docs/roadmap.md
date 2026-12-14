@@ -53,7 +53,7 @@ Telas do [Figma](https://www.figma.com/design/I1xx6CkhTr5MQHD0WsgLb7/Sefiteam), 
 4. [x] **Rotas + Login**: sessão (`useSessao`), rotas protegidas por papel, volta à página pedida depois do login, tela de login com os erros da API. Telas do aluno e do admin ainda provisórias. Corrigiu no back o CORS, que bloqueava PUT e DELETE.
 5. [x] **Layout**: header com o menu do papel, menu mobile, telas de estado (sem acesso, não encontrada, carregando, erro de conexão) com o Card de estado, ícones Phosphor. Rotas provisórias para Alunos, Grupos e Dúvidas.
 6. [x] **Componentes base**: pill de Status, Modal (Headless UI) e dropdown (`<select>` nativo), somados ao Botão, campo, Faixa e Card de estado.
-7. [ ] **Dashboard do aluno**.
+7. [x] **Dashboard do aluno**: card por Física (sem grupo, grupo formado ou não formado, prazo encerrado), estado vazio, carregando e erro. Nome longo quebra a linha (o Figma corta). O "Adicionar membros" entra na entrega 8.
 8. [ ] **Montar Grupo** (criar e entrar) e **Adicionar membros**.
 9. [ ] **Dúvidas do aluno**.
 10. [ ] **Dashboard do admin** + seletor de edição. Decidido em 2026-12-14: a edição escolhida fica na URL (`?edicao=3`), usada também por Alunos e Grupos; edição finalizada mostra a pill "Finalizada" e esconde as ações de escrita. Card da Física com "14/20 grupos formados" também no mobile (o Figma mostra só "20/20"). Nas "Ações rápidas", só os botões que navegam (Editar Grupos, Editar Dúvidas Frequentes, Criar nova edição); "Exportar Planilha de Grupos" e "Adicionar Aluno" entram com a lista de grupos e a de alunos.
