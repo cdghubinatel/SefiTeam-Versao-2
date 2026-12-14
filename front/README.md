@@ -48,7 +48,15 @@ A API precisa estar no ar (ver `back/README.md`). O endereço vem de `VITE_API_U
   - **`CampoDeSelecao`** (dropdown): `<select>` nativo com a seta do Figma, para filtros e campos dos modais. A lista aberta tem o visual do sistema (no celular, o seletor nativo). Decisão de 2026-12-14.
   - **`Status`** (pill): a cor vem do significado e o texto, da tela. Formado = success, Não formado = warning, Ativa = info, Sem grupo e Finalizada = neutro (cinza, como no Dashboard/Aluno do Figma). Decisão de 2026-12-14.
 - **Datas** (`src/lib/formatos.ts`): o prazo vale até 23:59:59 de Brasília, e a API manda 16/06 como `2026-06-17T02:59:59.999Z`. `formatarData` mostra no fuso de Brasília (`16/06/2026`) em qualquer navegador; `prazoEncerrado` compara com o relógio do aparelho (a API confere de novo).
-- **Dashboard do aluno** (`/aluno`, `GET /fisicas/minhas`): um card por Física, com a pill "Sem grupo" (e "Montar meu grupo" até o prazo, ou o aviso de procurar o professor depois), "Grupo formado" ou "Grupo não formado" (abaixo do mínimo). Sem edição ativa ou sem Física, o card "Nenhuma Física disponível no momento.". O "Adicionar membros" entra com o Montar Grupo.
+- **Dashboard do aluno** (`/aluno`, `GET /fisicas/minhas`): um card por Física, com a pill "Sem grupo" (e "Montar meu grupo" até o prazo, ou o aviso de procurar o professor depois), "Grupo formado" ou "Grupo não formado" (abaixo do mínimo). Sem edição ativa ou sem Física, o card "Nenhuma Física disponível no momento.". No card do grupo, "Adicionar membros" (some com o grupo cheio ou depois do prazo) abre o modal de busca de colegas, limitado às vagas.
+- **Dúvidas do aluno** (`/duvidas`, `GET /duvidas`): perguntas e respostas na ordem do admin, sem subtítulo de edição (as dúvidas são globais). A resposta mantém as quebras de linha e é sempre texto (nunca HTML). Sem dúvidas, o card "Nenhuma dúvida cadastrada ainda.".
+- **Montar Grupo** (`/aluno/fisicas/:fisicaId/grupo`), em duas abas (`Tabs` do Headless UI):
+  - **Entrar em um grupo** (`GET /fisicas/:id/grupos`): os grupos com vaga e, sem nenhum, o card "Nenhum grupo com vaga no momento", que leva à outra aba.
+  - **Criar um grupo**: busca de colegas pela API (`colegas-disponiveis?busca=`, espera 300 ms sem digitar), contador que conta quem cria, seleção travada no máximo e "Criar grupo" desabilitado até o mínimo, com a Faixa "Selecione mais N colegas".
+  - Os dois confirmam num modal ("Depois de confirmar, você não poderá sair desse grupo"). Erros da API (vaga ocupada, colega que entrou em outro grupo, prazo) aparecem no modal, e as listas recarregam.
+  - Quem já tem grupo, ou chegou depois do prazo, volta ao dashboard.
+  - **Um redirecionamento só**: a ação grava o grupo novo no cache (`gravarMeuGrupo`) e entrega a mensagem ao Montar Grupo, que redireciona ao dashboard com a Faixa de sucesso. Um `navigate` na própria ação disputava o destino com esse redirecionamento e perdia a mensagem (o mesmo problema do login, ver "Sessão e rotas").
+  - As ações não esperam a recarga das listas (`onSettled: () => void invalidateQueries(...)`): o resultado aparece na hora.
 - **Ícones**: [Phosphor](https://phosphoricons.com/) (`@phosphor-icons/react`), sempre pelos nomes com sufixo `Icon` (`ListIcon`, `XIcon`); os nomes sem sufixo estão obsoletos. Decisão de 2026-12-14.
 
 ## Estrutura

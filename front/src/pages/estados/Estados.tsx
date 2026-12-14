@@ -30,9 +30,13 @@ export function NaoEncontrada() {
   );
 }
 
-export function Carregando() {
+/** `nivelDoTitulo="h2"` quando aparece dentro de uma tela que já tem o próprio `h1`. */
+type NivelDoTitulo = { nivelDoTitulo?: 'h1' | 'h2' };
+
+export function Carregando({ nivelDoTitulo }: NivelDoTitulo = {}) {
   return (
     <CardDeEstado
+      nivelDoTitulo={nivelDoTitulo}
       role="status"
       icone={<CircleNotchIcon className="animate-spin" />}
       titulo="Carregando..."
@@ -40,9 +44,13 @@ export function Carregando() {
   );
 }
 
-export function ErroDeConexao({ tentarDeNovo }: { tentarDeNovo: () => void }) {
+export function ErroDeConexao({
+  tentarDeNovo,
+  nivelDoTitulo,
+}: { tentarDeNovo: () => void } & NivelDoTitulo) {
   return (
     <CardDeEstado
+      nivelDoTitulo={nivelDoTitulo}
       role="alert"
       icone={<WarningCircleIcon />}
       titulo="Não foi possível falar com o servidor"

@@ -59,8 +59,9 @@ describe('Header', () => {
 
   it('o logo leva ao início', async () => {
     logarComo(alunaMaria);
+    server.use(http.get(rotaDaApi('/duvidas'), () => HttpResponse.json([])));
     const { router, usuario } = renderizarApp('/duvidas');
-    await screen.findByRole('heading', { name: 'Dúvidas frequentes' });
+    await screen.findByRole('heading', { name: 'Dúvidas Frequentes' });
 
     await usuario.click(screen.getByRole('link', { name: 'Início' }));
 
