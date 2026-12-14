@@ -49,7 +49,7 @@ Telas do [Figma](https://www.figma.com/design/I1xx6CkhTr5MQHD0WsgLb7/Sefiteam), 
 
 1. [x] **Esqueleto**: Vite + React + TypeScript, ESLint e Prettier no padrão do back, Vitest + Testing Library + MSW e o CI (`front-ci.yml`).
 2. [x] **Tailwind + tokens do Figma**: só as cores do Figma no `@theme` (paleta padrão desligada), fonte Nunito Sans (a do site do Inatel) servida pelo app e os logos.
-3. [ ] **Cliente da API** (`src/api/`): token, `401` desloga, `403` vai para "sem acesso", erros no formato `{ erro: { codigo, mensagem } }`.
+3. [x] **Cliente da API** (`src/api/`): token, `401` de sessão desloga, `403` não desloga, erros como `ErroDaApi`, TanStack Query configurado e os tipos importados dos schemas Zod do back.
 4. [ ] **Rotas + Login**: proteção por papel.
 5. [ ] **Layout**: header, menu mobile, telas 403 e 404.
 6. [ ] **Componentes base**: Botão, Faixa, Card de estado, pill de Status, Modal, campo e dropdown.

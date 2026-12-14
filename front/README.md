@@ -22,6 +22,17 @@ npm install
 npm run dev              # http://localhost:5173
 ```
 
+A API precisa estar no ar (ver `back/README.md`). O endereço vem de `VITE_API_URL` (ver `.env.example`); em desenvolvimento, sem ela, o front usa `http://127.0.0.1:3333`. No build de produção ela é obrigatória. A API já libera a origem `http://localhost:5173` no CORS (`CORS_ORIGIN`).
+
+## API (`src/api/`)
+
+- **`requisicao<T>(caminho, { metodo, corpo, query, sinal })`** (`cliente.ts`): envia o token, manda e recebe JSON e converte qualquer falha em **`ErroDaApi`** (`status`, `codigo`, `mensagem`, `detalhes`). O front decide pelo `codigo`, como na tabela de [docs/autenticacao.md](../docs/autenticacao.md#respostas-de-erro). Dois códigos são só do front: `SEM_CONEXAO` (status 0, a API não respondeu) e `RESPOSTA_INVALIDA` (resposta fora do formato da API).
+- **Sessão**: `401 TOKEN_AUSENTE`/`TOKEN_INVALIDO` apaga o token e avisa quem se inscreveu em `aoEncerrarSessao` (o app leva para `/login`). `401 CREDENCIAIS_INVALIDAS` (login errado) e `403 SEM_PERMISSAO` **não** deslogam.
+- **Token** no `localStorage` (`token.ts`). Por isso o front nunca renderiza HTML vindo do usuário (`dangerouslySetInnerHTML`).
+- **Auth** (`auth.ts`): `login` (guarda o token), `usuarioLogado` (`GET /auth/me`) e `logout` (apaga o token mesmo se a API falhar).
+- **TanStack Query** (`query-client.ts`): leituras repetem uma vez só em falha de rede ou 5xx (um 4xx daria o mesmo erro); ações nunca repetem sozinhas.
+- **Tipos da API vêm do back** (`tipos.ts`): `import type` dos schemas Zod de `back/src/modules/*/schemas.ts`, pelo atalho `@back/*` do `tsconfig.app.json`. Se o back mudar uma resposta, o typecheck do front quebra no ponto exato, e o CI do front também roda quando esses schemas mudam. Só tipos: o ESLint recusa import de valor de `@back/*`, e nada do back entra no build. O `zod` dos arquivos do back resolve para o `node_modules` do front (devDependency, só para os tipos), então o CI do front não instala o back. Decisão de 2026-12-14: os geradores a partir do Swagger foram descartados (`openapi-typescript` não suporta o TypeScript 6; `@hey-api/openapi-ts` trazia dependências vulneráveis).
+
 ## Estrutura
 
 ```
@@ -78,4 +89,5 @@ Todas as telas têm versão desktop e mobile no Figma.
 
 - Arquivos `*.test.ts(x)` ao lado do código, importando de `'vitest'` (sem globais, como no back).
 - As telas são testadas como o usuário usa: `screen.getByRole(...)` e `@testing-library/user-event`.
-- A API é simulada com o MSW (`src/test/server.ts`): cada teste registra as respostas de que precisa com `server.use(http.get(...))`. Requisição sem resposta registrada **falha o teste**, para nenhuma chamada passar despercebida. No MSW 3, essa opção se chama `onUnhandledFrame` (era `onUnhandledRequest`).
+- A API é simulada com o MSW (`src/test/server.ts`): cada teste registra as respostas de que precisa com `server.use(http.get(...))`. Requisição sem resposta registrada **falha o teste**, para nenhuma chamada passar despercebida. No MSW 3, essa opção se chama `onUnhandledFrame` (era `onUnhandledRequest`). Para montar as respostas: `rotaDaApi('/auth/me')` e `respostaDeErro(401, 'TOKEN_INVALIDO')` (`src/test/api.ts`).
+- O `localStorage` é limpo depois de cada teste (`src/test/setup.ts`).
