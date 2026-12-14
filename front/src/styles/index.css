@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+/* Nunito Sans, a fonte do site do Inatel. Servida pelo próprio app (sem chamar o Google). */
+@import '@fontsource-variable/nunito-sans';
+
+/*
+ * Tokens do Figma (variáveis do arquivo Sefiteam, lidas em 2026-12-14).
+ * Só existem as cores do Figma: a paleta padrão do Tailwind é desligada, para nenhuma
+ * tela usar uma cor que não está no design. Cor nova entra primeiro no Figma, depois aqui.
+ */
+@theme {
+  --color-*: initial;
+
+  --color-primary-50: #eef5ff;
+  --color-primary-500: #2f7ff5;
+  --color-primary-600: #1d66db;
+  --color-primary-700: #154fad;
+
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #f7f8fa;
+  --color-neutral-200: #dee1e6;
+  --color-neutral-400: #9aa1ac;
+  --color-neutral-600: #5c636e;
+  --color-neutral-800: #2b2f36;
+
+  /* Pares texto/fundo da Faixa e das pills de Status. */
+  --color-success-text: #1b7a3d;
+  --color-success-bg: #e3f7ea;
+  --color-warning-text: #8a5a00;
+  --color-warning-bg: #fff3db;
+  --color-danger-text: #b3261e;
+  --color-danger-bg: #fde7e7;
+  --color-info-text: #1d66db;
+  --color-info-bg: #eaf2ff;
+
+  --font-sans: 'Nunito Sans Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-neutral-50 font-sans text-neutral-800 antialiased;
+  }
+}
