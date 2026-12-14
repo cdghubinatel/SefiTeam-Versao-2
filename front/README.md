@@ -40,7 +40,11 @@ A API precisa estar no ar (ver `back/README.md`). O endereço vem de `VITE_API_U
   - `<ExigePapel papel="ALUNO">` / `"ADMIN"`: sem login, vai para `/login` lembrando a página pedida (volta para ela depois de entrar); com outro papel, mostra "sem acesso" **sem deslogar**.
   - `/login` só para quem não entrou; `/` leva ao início do papel.
   - Depois do login, quem redireciona é só a guarda `SoAnonimo`: dois redirecionamentos disputariam o destino.
-- Componentes em `src/components/` (Botão, campo de texto, Faixa, rodapé do Inatel), reaproveitados pelas telas em `src/pages/`.
+  - Rota inexistente: "página não encontrada", dentro do layout para quem está logado e sem o header para quem não está.
+- **Layout das telas logadas** (`LayoutLogado`, aplicado pelo `ExigePapel`): header com o logo do SEFITEL (leva ao início) e o menu do papel (admin: Home, Alunos, Grupos, Dúvidas; aluno: Home, Dúvidas) + Sair, conteúdo e rodapé do Inatel. O item da tela atual fica destacado (`aria-current="page"`). No mobile, o menu abre por um botão e fecha pelo botão, pelo Esc, clicando fora ou escolhendo um item.
+- **Telas de estado** (`src/pages/estados/`): Sem acesso (403), Página não encontrada (404), Carregando e Erro de conexão (com "Tentar de novo"), todas montadas com o `CardDeEstado`. O Figma não tem essas telas: elas usam os componentes existentes (ver [docs/pendencias-design.md](../docs/pendencias-design.md)).
+- Componentes em `src/components/` (Botão e `LinkBotao`, campo de texto, Faixa, Card de estado, Header, rodapé do Inatel), reaproveitados pelas telas em `src/pages/`.
+- **Ícones**: [Phosphor](https://phosphoricons.com/) (`@phosphor-icons/react`), sempre pelos nomes com sufixo `Icon` (`ListIcon`, `XIcon`); os nomes sem sufixo estão obsoletos. Decisão de 2026-12-14.
 
 ## Estrutura
 

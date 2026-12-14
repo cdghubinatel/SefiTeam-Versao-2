@@ -100,4 +100,6 @@ Convenções:
 - Testes da API com `rotaDaApi(...)` e `respostaDeErro(...)` de `src/test/api.ts`.
 - **Sessão e rotas**: `useSessao()` (`src/sessao/`) dá o estado (`carregando`, `erro`, `anonimo`, `logado` + `usuario`), `entrar` e `sair`; o usuário fica no cache do TanStack Query (chave `['sessao']`), e sair ou a sessão cair limpa o resto do cache. Rotas em `src/routes/rotas.tsx`, protegidas por `<ExigePapel papel="...">` (sem login → `/login` lembrando a página; outro papel → "sem acesso", sem deslogar). Depois do login, quem redireciona é só a guarda `SoAnonimo` (dois redirecionamentos disputariam o destino).
 - Testes de tela: `renderizarApp('/rota')` e `logarComo(usuario)` de `src/test/app.tsx` (app inteiro com `createMemoryRouter`).
+- Telas logadas já ganham header, menu e rodapé pelo `ExigePapel` (`LayoutLogado`): a página só monta o conteúdo. Menu por papel em `MENU` (`src/components/Header.tsx`). Estados (sem acesso, não encontrada, carregando, erro) em `src/pages/estados/`, com o `CardDeEstado`.
+- Ícones: Phosphor (`@phosphor-icons/react`), só os nomes com sufixo `Icon` (`ListIcon`); os sem sufixo estão obsoletos.
 - Antes de cada tela, conferir em `docs/pendencias-design.md` os itens marcados "fica para o front": um `[x]` ali **não** quer dizer que o front já tem.
