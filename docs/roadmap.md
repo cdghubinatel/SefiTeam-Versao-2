@@ -52,7 +52,7 @@ Telas do [Figma](https://www.figma.com/design/I1xx6CkhTr5MQHD0WsgLb7/Sefiteam), 
 3. [x] **Cliente da API** (`src/api/`): token, `401` de sessão desloga, `403` não desloga, erros como `ErroDaApi`, TanStack Query configurado e os tipos importados dos schemas Zod do back.
 4. [x] **Rotas + Login**: sessão (`useSessao`), rotas protegidas por papel, volta à página pedida depois do login, tela de login com os erros da API. Telas do aluno e do admin ainda provisórias. Corrigiu no back o CORS, que bloqueava PUT e DELETE.
 5. [x] **Layout**: header com o menu do papel, menu mobile, telas de estado (sem acesso, não encontrada, carregando, erro de conexão) com o Card de estado, ícones Phosphor. Rotas provisórias para Alunos, Grupos e Dúvidas.
-6. [ ] **Componentes base**: pill de Status, Modal e dropdown (Botão, campo, Faixa e Card de estado já existem).
+6. [x] **Componentes base**: pill de Status, Modal (Headless UI) e dropdown (`<select>` nativo), somados ao Botão, campo, Faixa e Card de estado.
 7. [ ] **Dashboard do aluno**.
 8. [ ] **Montar Grupo** (criar e entrar) e **Adicionar membros**.
 9. [ ] **Dúvidas do aluno**.
