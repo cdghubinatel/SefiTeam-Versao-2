@@ -22,6 +22,22 @@ updates:
       - dependency-name: '@types/node' # acompanha o Node 24 (LTS)
         update-types: [version-update:semver-major]
 
+  - package-ecosystem: npm
+    directory: /front
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: 'chore(deps)'
+    groups:
+      front-minor-patch:
+        update-types: [minor, patch]
+    # Mesmas majors fixadas do back (ver .claude/CLAUDE.md, "Armadilhas conhecidas").
+    ignore:
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      - dependency-name: '@types/node' # acompanha o Node 24 (LTS)
+        update-types: [version-update:semver-major]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
