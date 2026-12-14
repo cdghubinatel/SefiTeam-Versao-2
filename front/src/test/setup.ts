@@ -10,6 +10,8 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   cleanup();
   server.resetHandlers();
+  // O token fica no localStorage: sem isso, um teste logado vazaria para o próximo.
+  localStorage.clear();
 });
 
 afterAll(() => server.close());
